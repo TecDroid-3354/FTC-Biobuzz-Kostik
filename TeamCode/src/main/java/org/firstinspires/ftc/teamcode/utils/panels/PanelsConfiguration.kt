@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.utils.configs
+package org.firstinspires.ftc.teamcode.utils.panels
 
 import com.bylazar.panels.PanelsConfig
 

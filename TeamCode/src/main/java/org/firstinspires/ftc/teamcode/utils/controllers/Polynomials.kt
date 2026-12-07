@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.utils.controlProfiles
+package org.firstinspires.ftc.teamcode.utils.controllers
 
 /** Wrapper for polynomials of any degree. Use [Polynomials.of] when instantiating, as it handles parameter failures.
  * When evaluating, use polynomial.getOrThrow().evaluate; there will be an [IllegalArgumentException] if the polynomial

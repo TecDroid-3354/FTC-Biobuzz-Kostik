@@ -5,10 +5,12 @@ import com.seattlesolvers.solverslib.command.CommandOpMode
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.teamcode.utils.Alliance
 import org.firstinspires.ftc.teamcode.utils.autonomous.PoseStorage
+import org.firstinspires.ftc.teamcode.utils.panels.PanelsFieldDrawer
 
 open class TeleOpMode(val alliance: Alliance): CommandOpMode() {
     lateinit var controller: GamepadEx
     lateinit var robot: Robot
+    private lateinit var fieldDrawer: PanelsFieldDrawer
 
     override fun initialize() {
         super.reset()
@@ -21,10 +23,12 @@ open class TeleOpMode(val alliance: Alliance): CommandOpMode() {
 
         val startPose = PoseStorage.autonomousEndPose ?: Pose(1.0, 0.0, 0.0)
         robot.initTeleOp(startPose)
+        fieldDrawer = PanelsFieldDrawer().init().setStartPose(startPose)
     }
 
     override fun initialize_loop() {
         robot.initLoop()
+        fieldDrawer.updateInit()
     }
 
     override fun preRun() {
@@ -35,6 +39,7 @@ open class TeleOpMode(val alliance: Alliance): CommandOpMode() {
     override fun run() {
         robot.run()
         robot.printTelemetry(robot.pTelemetry)
+        fieldDrawer.update(robot.superstructure.follower)
     }
 
     override fun end() {}

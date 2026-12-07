@@ -2,16 +2,11 @@ package org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel
 
 import com.seattlesolvers.solverslib.hardware.motors.Motor
 import com.seattlesolvers.solverslib.util.InterpLUT
-import org.firstinspires.ftc.teamcode.constants.SubsystemControlGains
 import org.firstinspires.ftc.teamcode.utils.configurations.OpMotorExConfiguration
-import org.firstinspires.ftc.teamcode.utils.controlProfiles.Polynomials
-import org.firstinspires.ftc.teamcode.utils.controllers.invertSigns
+import org.firstinspires.ftc.teamcode.utils.controllers.Polynomials
 import org.firstinspires.ftc.teamcode.utils.devices.configurations.genericConfigurations.GenericMotorConfiguration
 import org.firstinspires.ftc.teamcode.utils.devices.configurations.motorControlModeConfiguration.MotorPercentageModeConfiguration
-import org.firstinspires.ftc.teamcode.utils.devices.configurations.motorControlModeConfiguration.MotorVelocityModeConfiguration
 import org.firstinspires.ftc.teamcode.utils.units.AngularVelocity
-import org.firstinspires.ftc.teamcode.utils.units.Distance
-import org.firstinspires.ftc.teamcode.utils.units.Time
 
 object FlywheelConstants {
 
@@ -26,10 +21,10 @@ object FlywheelConstants {
 
     object Interpolation {
         val SCORING_HIVE_INTERPOLATED_LUT: InterpLUT = InterpLUT()
-            .add(0.75, 1720.0 + 65.0) // Validated
-            .add(1.00, 1745.0 + 65.0) // Validated
-            .add(1.25, 1770.0 + 65.0)
-            .add(1.50, 1790.0 + 65.0)
+            .add(0.75, 1720.0) // Validated
+            .add(1.00, 1745.0) // Validated
+            .add(1.25, 1770.0)
+            .add(1.50, 1790.0)
     }
 
 
@@ -39,7 +34,9 @@ object FlywheelConstants {
          * Slightly under 1.0 (WPILib recommends 0.9) so the feedforward alone never
          * pushes the flywheel past the setpoint, letting bang-bang handle the final approach.
          */
-        const val FEEDFORWARD_SCALE = 0.94
+        const val BANG_BANG_BOOST = 0.005
+
+        const val ALPHA = 0.4
     }
 
     object Configuration {

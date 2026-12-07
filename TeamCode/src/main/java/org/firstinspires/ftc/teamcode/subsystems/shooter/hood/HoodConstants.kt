@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.shooter.hood
 
 import com.seattlesolvers.solverslib.util.InterpLUT
-import org.firstinspires.ftc.teamcode.utils.controlProfiles.Polynomials
+import org.firstinspires.ftc.teamcode.utils.controllers.Polynomials
 import org.firstinspires.ftc.teamcode.utils.devices.configurations.servoControlModeConfiguration.ServoPositionModeConfiguration
 import org.firstinspires.ftc.teamcode.utils.units.Angle
 import org.firstinspires.ftc.teamcode.utils.units.Distance

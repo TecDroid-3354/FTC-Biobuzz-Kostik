@@ -102,7 +102,6 @@ class Robot(
     override fun printTelemetry(telemetryManager: TelemetryManager) {
         // Add here your telemetry. telemetryManager.addData("Name", variable)
         superstructure.logFlywheel()
-        superstructure.logOdometry()
         telemetryManager.update()
     }
 
@@ -127,15 +126,8 @@ class Robot(
         controller.dpadUp()
             .onTrue(superstructure.toggleFlywheelEnabled())
 
-        controller.dpadDown()
-            .onTrue(InstantCommand({ superstructure.flywheel.flywheelFeedforward = SimpleMotorFeedforward(0.0, 0.00015) } ))
-
         controller.triangle()
             .onTrue(superstructure.toggleDropDownBehavior())
-
-        controller.cross()
-            .onTrue(superstructure.setConfigurableScoringSequence())//.alongWith(superstructure.setControllerRumbleRepeated()))
-            .onFalse(superstructure.stopShootingSequence())
 
         controller.rightBumper()
             .whileTrue(superstructure.setIntakeSequence())

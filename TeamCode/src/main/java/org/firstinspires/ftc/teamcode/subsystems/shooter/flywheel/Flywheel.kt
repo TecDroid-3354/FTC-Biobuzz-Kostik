@@ -5,9 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.RunCommand
 import com.seattlesolvers.solverslib.command.SubsystemBase
-import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward
 import com.seattlesolvers.solverslib.command.InstantCommand
-import com.seattlesolvers.solverslib.hardware.motors.Motor
 import com.seattlesolvers.solverslib.util.Debouncer
 import com.seattlesolvers.solverslib.util.MathUtils
 import org.firstinspires.ftc.teamcode.constants.SubsystemConfigurableTargets
@@ -15,7 +13,6 @@ import org.firstinspires.ftc.teamcode.constants.SubsystemControlGains.FLYWHEEL_M
 import org.firstinspires.ftc.teamcode.constants.SubsystemLimits
 import org.firstinspires.ftc.teamcode.constants.SubsystemPresetTargets
 import org.firstinspires.ftc.teamcode.constants.SubsystemTolerances
-import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheel.FlywheelConstants.Control.FEEDFORWARD_SCALE
 import org.firstinspires.ftc.teamcode.utils.controllers.BangBangController
 import org.firstinspires.ftc.teamcode.utils.devices.OpMotorEx
 import org.firstinspires.ftc.teamcode.utils.units.AngularVelocity
@@ -33,11 +30,15 @@ class Flywheel(private val hardwareMap: HardwareMap, private val voltage: Suppli
 
     private var configurableFlywheelTargetVelocity: AngularVelocity = AngularVelocity(0.0)
 
+    private var flywheelFilteredRPM: Double = 0.0
+
     private val bangBangController: BangBangController = BangBangController()
 
-    var flywheelFeedforward: SimpleMotorFeedforward = FLYWHEEL_MOTOR_FEEDFORWARD
+    private val flywheelFeedforward = FLYWHEEL_MOTOR_FEEDFORWARD
 
     private val atTargetDebouncer: Debouncer = Debouncer(0.06, Debouncer.DebounceType.Both)
+
+    private var kicking = false
 
     init {
         // Initialization code
@@ -47,9 +48,9 @@ class Flywheel(private val hardwareMap: HardwareMap, private val voltage: Suppli
     /** Runs every cycle */
     override fun periodic() {
         // Update Feedforward
-//        if (flywheelFeedforward.ks != FLYWHEEL_MOTOR_FEEDFORWARD.ks
-//            || flywheelFeedforward.kv != FLYWHEEL_MOTOR_FEEDFORWARD.kv) {
-//            flywheelFeedforward = SimpleMotorFeedforward(FLYWHEEL_MOTOR_FEEDFORWARD.ks, FLYWHEEL_MOTOR_FEEDFORWARD.kv)
+//        if (flywheelController.p != FLYWHEEL_MOTOR_PID.p || flywheelController.i != FLYWHEEL_MOTOR_PID.i
+//            || flywheelController.d != FLYWHEEL_MOTOR_PID.d || flywheelController.f != FLYWHEEL_MOTOR_PID.f) {
+//            flywheelController.setPIDF(FLYWHEEL_MOTOR_PID.p, FLYWHEEL_MOTOR_PID.i, FLYWHEEL_MOTOR_PID.d, FLYWHEEL_MOTOR_PID.f)
 //        }
 
         // Update configurable velocity
@@ -57,27 +58,29 @@ class Flywheel(private val hardwareMap: HardwareMap, private val voltage: Suppli
             updateFlywheelConfigurableVelocity(SubsystemConfigurableTargets.FLYWHEEL_CONFIGURABLE_RPM)
         }
 
-        // Motor is mounted reversed, so the measured velocity is negated to be positive when spinning up.
-        val measuredRpm = flywheelMotor.getVelocity().get().rpm
-        val targetRpm = flywheelTargetVelocity.rpm
+        //
+        val targetRPM = flywheelTargetVelocity.rpm
+        val rawVelocityRPM = flywheelMotor.getVelocity().get().rpm
+        flywheelFilteredRPM += FlywheelConstants.Control.ALPHA * (rawVelocityRPM - flywheelFilteredRPM)
+        //
+        val bangBangOutput = bangBangController.calculate(flywheelFilteredRPM, targetRPM)
 
-        // Always update the controller so its measurement/setpoint (and atSetpoint()) stay current.
-        // Returns 1.0 when below the setpoint, otherwise 0.0.
-        val bangBangOutput = bangBangController.calculate(measuredRpm, targetRpm)
-
-        // Don't move if the target is not greater than 0.
-        if (targetRpm > 0.0) {
-            // Feedforward holds the flywheel near the setpoint, scaled so it never overshoots on its own.
-            val feedforward = flywheelFeedforward.calculate(targetRpm) * FEEDFORWARD_SCALE
-            // Compensate only the feedforward for battery sag (bang-bang is already full power).
+        if (abs(targetRPM - flywheelFilteredRPM) > SubsystemTolerances.FLYWHEEL_RPM_TOLERANCE.rpm && flywheelFilteredRPM < targetRPM) {
+            flywheelMotor.setPower(bangBangOutput * 0.95)
+            // Safety
+        } else if (abs(targetRPM - flywheelFilteredRPM) <= SubsystemTolerances.FLYWHEEL_RPM_TOLERANCE.rpm) {
+            val feedforward = flywheelFeedforward.calculate(targetRPM)
+            // Calculate voltage factor compensation
             val voltageFactor = 12.0 / voltage.get().volts
-            // Bang-bang (0 or 1) + compensated feedforward, never negative so the motor never brakes or reverses.
-            val power = MathUtils.clamp((bangBangOutput /** bangBangFactor*/) + (feedforward * voltageFactor) , 0.0, 1.0)
 
-            flywheelMotor.setPower(power)
+            val compensation = MathUtils.clamp((bangBangOutput * FlywheelConstants.Control.BANG_BANG_BOOST + feedforward) * voltageFactor, 0.0, 1.0)
+
+            flywheelMotor.setPower(compensation)
         } else {
+            //flywheelController.reset()
             flywheelMotor.setPower(0.0)
         }
+
     }
 
     /**
@@ -209,9 +212,7 @@ class Flywheel(private val hardwareMap: HardwareMap, private val voltage: Suppli
         telemetry.addLine("Flywheel")
         telemetry.addData("Flywheel Lead Motor Connected", flywheelMotor.getIsConnected().asBoolean)
         telemetry.addData("Flywheel Target Velocity RPM", flywheelTargetVelocity.rpm)
-        telemetry.addData("Flywheel Velocity RPM", flywheelMotor.getVelocity().get().rpm)
-        telemetry.addData("Flywheel Error RPM", bangBangController.getError())
-        telemetry.addData("Flywheel BangBang Tolerance RPM", bangBangController.getTolerance())
+        telemetry.addData("Flywheel Velocity RPM", flywheelFilteredRPM)
         telemetry.addData("At target", getIsAtTarget())
     }
 

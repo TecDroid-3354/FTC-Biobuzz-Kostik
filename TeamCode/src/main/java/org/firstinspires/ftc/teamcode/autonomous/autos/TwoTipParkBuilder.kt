@@ -39,38 +39,39 @@ open class TwoTipParkBuilder(private val alliance: Alliance): CommandOpMode() {
 
         // Chain commands inside the autonomous command //
         autonomousCommand = SequentialCommandGroup(
+            robot.followPathCMD(paths.path1(), true, 1.0),
             robot.superstructure.setAutoScoringSequence(),
             ParallelDeadlineGroup(
                 SequentialCommandGroup(
-                    robot.followPathCMD(paths.path1(), true, 0.35),
-                    robot.followPathCMD(paths.path2(), true, 0.8),
-                    robot.followPathCMD(paths.path3(), true, 0.8)
-                ),
+                    robot.followPathCMD(paths.path2(), true, 0.35),
+                    robot.followPathCMD(paths.path3(), true, 0.8),
+                    robot.followPathCMD(paths.path4(), true, 0.8)
+                ).withTimeout(5000),
                 robot.superstructure.toggleAndIntakeSequence()
             ),
             robot.superstructure.setIntakeIdle(),
             ParallelDeadlineGroup(
-                robot.followPathCMD(paths.path4(), true , 1.0),
+                robot.followPathCMD(paths.path5(), true , 1.0),
                 SequentialCommandGroup(
                     WaitUntilCommand(robot.superstructure.isDriveReadyToEnableFlywheel()),
                     robot.superstructure.setFlywheelIdleAutoVelocity()
                 )
             ),
             robot.superstructure.setConfigurableScoringSequence().andThen(WaitCommand(1400)).andThen(robot.superstructure.stopShootingSequence()),
-            robot.followPathCMD(paths.path5(), true, 1.0),
+            robot.followPathCMD(paths.path6(), true, 1.0),
             ParallelDeadlineGroup(
                 WaitCommand(3000),
                 SequentialCommandGroup(
-                    robot.followPathCMD(paths.path6(), true, 0.8),
+                    robot.followPathCMD(paths.path7(), true, 0.8),
                     WaitCommand(1000),
-                    robot.followPathCMD(paths.path7(), true, 1.0),
-                    robot.followPathCMD(paths.path8(), true, 0.6)
+                    robot.followPathCMD(paths.path8(), true, 1.0),
+                    robot.followPathCMD(paths.path9(), true, 0.6)
                 ),
                 robot.superstructure.setIntakeSequence()
             ),
             robot.superstructure.stopIntakeRollers(),
             robot.superstructure.setAutoScoringSequence(),
-            robot.followPathCMD(paths.path9(), true, 1.0)
+            robot.followPathCMD(paths.path10(), true, 1.0)
         )
     }
 

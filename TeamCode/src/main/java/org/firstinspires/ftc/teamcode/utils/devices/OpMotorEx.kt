@@ -25,6 +25,7 @@ import org.firstinspires.ftc.teamcode.utils.devices.configurations.genericConfig
 import org.firstinspires.ftc.teamcode.utils.TecDroidRobot
 import org.firstinspires.ftc.teamcode.utils.devices.controlModes.MotorControlMode
 import java.util.function.BooleanSupplier
+import java.util.function.DoubleSupplier
 import java.util.function.Supplier
 import kotlin.math.max
 import kotlin.math.min
@@ -79,6 +80,11 @@ class OpMotorEx(hardwareMap: HardwareMap, motorId: String) {
      * @return whether the motor is connected
      */
     fun getIsConnected(): BooleanSupplier { return { (motor.motorEx.getCurrent(CurrentUnit.MILLIAMPS) < 50.0).not() }}
+
+    /**
+     * @return the motor's current in Amperes.
+     */
+    fun getCurrent(): DoubleSupplier { return { motor.motorEx.getCurrent(CurrentUnit.AMPS) } }
 
     // ------ MOTOR CONTROL MODE COMMANDS -----//
     /**

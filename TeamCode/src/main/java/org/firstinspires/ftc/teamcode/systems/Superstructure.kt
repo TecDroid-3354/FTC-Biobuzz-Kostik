@@ -12,8 +12,6 @@ import com.seattlesolvers.solverslib.command.ConditionalCommand
 import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup
 import com.seattlesolvers.solverslib.command.RepeatCommand
-import com.seattlesolvers.solverslib.command.RunCommand
-import com.seattlesolvers.solverslib.command.SelectCommand
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.command.SubsystemBase
 import com.seattlesolvers.solverslib.command.WaitCommand
@@ -25,7 +23,6 @@ import com.seattlesolvers.solverslib.geometry.Rotation2d
 import com.skeletonarmy.marrow.zones.PolygonZone
 import org.firstinspires.ftc.teamcode.autonomous.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.constants.DriveMultipliers
-import org.firstinspires.ftc.teamcode.constants.FieldDimensions
 import org.firstinspires.ftc.teamcode.constants.FieldTargets
 import org.firstinspires.ftc.teamcode.constants.LocalizationConstants
 import org.firstinspires.ftc.teamcode.constants.RobotDimensions
@@ -34,7 +31,6 @@ import org.firstinspires.ftc.teamcode.constants.ScoringTargets
 import org.firstinspires.ftc.teamcode.constants.SubsystemTolerances
 import org.firstinspires.ftc.teamcode.constants.TurretTargets
 import org.firstinspires.ftc.teamcode.constants.Zones
-import org.firstinspires.ftc.teamcode.subsystems.indexer.IndexOnDetectionCommand
 import org.firstinspires.ftc.teamcode.subsystems.indexer.Indexer
 import org.firstinspires.ftc.teamcode.subsystems.intake.intakeDeploy.FlowerDropDown
 import org.firstinspires.ftc.teamcode.subsystems.intake.intakeRollers.IntakeRollers
@@ -44,6 +40,7 @@ import org.firstinspires.ftc.teamcode.subsystems.shooter.flywheelHardStop.Flywhe
 import org.firstinspires.ftc.teamcode.subsystems.shooter.hood.Hood
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
 import org.firstinspires.ftc.teamcode.subsystems.vision.Limelight
+import org.firstinspires.ftc.teamcode.systems.commands.IntakedexOnCurrentDetection
 import org.firstinspires.ftc.teamcode.utils.Alliance
 import org.firstinspires.ftc.teamcode.utils.autonomous.PoseStorage
 import org.firstinspires.ftc.teamcode.utils.extensions.InstantCommand
@@ -53,11 +50,9 @@ import org.firstinspires.ftc.teamcode.utils.extensions.stopRumble
 import org.firstinspires.ftc.teamcode.utils.extensions.toPose2d
 import org.firstinspires.ftc.teamcode.utils.extensions.whileTrue
 import org.firstinspires.ftc.teamcode.utils.localization.PoseEstimator
-import org.firstinspires.ftc.teamcode.utils.sensors.DetectedColor
 import org.firstinspires.ftc.teamcode.utils.units.Distance
 import org.firstinspires.ftc.teamcode.utils.units.LinearVelocity
 import org.firstinspires.ftc.teamcode.utils.units.Voltage
-import java.util.Optional
 import java.util.function.BooleanSupplier
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -231,11 +226,11 @@ class Superstructure(
     }
 
     fun driveToLeftPark(): Command {
-        return mecanum.followPathToTargetFieldPosition({ getRightPark() }, true, 0.8)
+        return mecanum.followPathToTargetFieldPosition({ getLeftPark() }, true, 0.8)
     }
 
     fun driveToRightPark(): Command {
-        return mecanum.followPathToTargetFieldPosition({ getLeftPark() }, true, 0.8)
+        return mecanum.followPathToTargetFieldPosition({ getRightPark() }, true, 0.8)
     }
 
     /** Checks whether the [Mecanum] is on the left side of the field. */
@@ -419,8 +414,7 @@ class Superstructure(
     fun setIntakeSequence(): Command {
         return ParallelCommandGroup(
             ConditionalCommand(setDropDownFlowerAngle(), setDropDownFloorAngle()) { dropDownFlower },
-            setIntakeRollersFloorVelocity(),
-            indexOnDetection { getIntakeDetectedColor() == DetectedColor.YELLOW }
+            intakedexOnCurrentDetection(indexer.getIndexerFull(), intakeRollers.getCurrentAboveThreshold())
         )
     }
 
@@ -438,7 +432,8 @@ class Superstructure(
     fun setIntakeIdle(): Command {
         return ParallelCommandGroup(
             setDropDownFloorAngle(),
-            stopIntakeRollers()
+            stopIntakeRollers(),
+            stopIndexer()
         )
     }
 
@@ -451,7 +446,7 @@ class Superstructure(
     fun setTurretCalculatedAngleSequence(): Command {
         return setTurretCalculatedAngle(
             {
-                Rotation2d(mecanum.getAngleFromSubsystemToTarget(
+                Rotation2d(mecanum.getAngleToTarget(
                     turretTarget.x(), turretTarget.y(), robotToTurretPose.x, robotToTurretPose.y,
                 ))
             }, { mecanum.getRotation() },
@@ -488,13 +483,15 @@ class Superstructure(
         return indexer.stopIndexer().InstantCommand(indexer).andThen(indexer.stopIndexer().InstantCommand(indexer))
     }
 
-    fun indexOnDetection(ballDetected: BooleanSupplier): Command {
-        return IndexOnDetectionCommand(
-            ballDetected,
+    fun intakedexOnCurrentDetection(indexFull: BooleanSupplier, pollenDetected: BooleanSupplier): Command {
+        return IntakedexOnCurrentDetection(
             SubsystemTolerances.STEPPED_INDEX_TIME_FOR_STOP,
-            indexer.enableIndexerIdleVelocity(),
+            indexer.enableIndexerShootingVelocity(),
             indexer.stopIndexer(),
-            indexer
+            indexFull,
+            intakeRollers.enableIntakeRollersPresetVelocity(),
+            intakeRollers.stopIntakeRollers(),
+            pollenDetected
         )
     }
 
@@ -502,20 +499,6 @@ class Superstructure(
     fun isIndexerAtTarget(): Boolean {
         return indexer.getIsAtTarget()
     }
-
-    /** Returns whether the indexer is full of pollen */
-    fun getIndexerFull(): Boolean {
-        return indexer.isIndexerFull()
-    }
-
-    fun getTopDetectedColor(): DetectedColor {
-        return indexer.getTopDetectedColor()
-    }
-
-    fun getIntakeDetectedColor(): DetectedColor {
-        return indexer.getBottomDetectedColor()
-    }
-
     // --------------- ------- -------- --------------- //
     // ------------ INTAKE DEPLOY COMMANDS ------------ //
     // --------------- ------- -------- --------------- //
@@ -556,16 +539,7 @@ class Superstructure(
 
     /** Enables the preset floor intake velocity value of the [IntakeRollers]. Value can be found in [org.firstinspires.ftc.teamcode.constants.SubsystemPresetTargets] */
     fun setIntakeRollersFloorVelocity(): Command {
-        return intakeRollers.enableIntakeRollersFloorVelocity().InstantCommand(intakeRollers)
-    }
-
-    /** Enables the preset flower intake velocity value of the [IntakeRollers]. Value can be found in [org.firstinspires.ftc.teamcode.constants.SubsystemPresetTargets] */
-    fun setIntakeRollersFlowerVelocity(): Command {
-        return intakeRollers.enableIntakeRollersFlowerVelocity().InstantCommand(intakeRollers)
-    }
-
-    fun setIntakeRollersIdleVelocity(): Command {
-        return intakeRollers.enableIntakeRollersIdleVelocity().InstantCommand(intakeRollers)
+        return intakeRollers.enableIntakeRollersPresetVelocity().InstantCommand(intakeRollers)
     }
 
     fun setIntakeRollersReversedVelocity(): Command {
@@ -574,7 +548,7 @@ class Superstructure(
 
     /** Stops the [IntakeRollers] */
     fun stopIntakeRollers(): Command {
-        return intakeRollers.stopIntakeRollers()
+        return intakeRollers.stopIntakeRollers().InstantCommand(intakeRollers)
     }
 
     /** Returns whether the [IntakeRollers] has reached its velocity target */

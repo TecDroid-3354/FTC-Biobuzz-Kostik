@@ -15,7 +15,6 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import com.seattlesolvers.solverslib.geometry.Pose2d
 import com.seattlesolvers.solverslib.geometry.Rotation2d
 import com.seattlesolvers.solverslib.geometry.Translation2d
-import com.seattlesolvers.solverslib.geometry.Vector2d
 import com.seattlesolvers.solverslib.kinematics.wpilibkinematics.ChassisSpeeds
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand
 import com.skeletonarmy.marrow.weaver.PathConfig
@@ -229,20 +228,7 @@ class Mecanum(
      * Constructs a vector from the robot to a target and returns its angle plus an [Optional] [Rotation2d]
      * @return the angle of the vector plus the offset
      */
-    fun getAngleFromRobotToTarget(fieldToTarget: Translation2d): Rotation2d {
-        val robotToTargetVector = fieldToTarget.minus(getPose().toPose2d().translation)
-
-        val targetAngle = Rotation2d(
-            atan2(robotToTargetVector.y, robotToTargetVector.x)
-        )
-
-        return targetAngle
-    }
-
-    /**
-     * @return the angle in radians
-     */
-    fun getAngleFromSubsystemToTarget(targetX: Double, targetY: Double, currentX: Double, currentY: Double): Double {
+    fun getAngleToTarget(targetX: Double, targetY: Double, currentX: Double, currentY: Double): Double {
         val subsystemToTargetX = targetX.minus(currentX)
         val subsystemToTargetY = targetY.minus(currentY)
 
@@ -272,8 +258,10 @@ class Mecanum(
                         )
                         .end(targetPose.get().toPoint())
                         .build()
+                    val path = generatedPath.toPedroPath().linear(currentPose.heading(), targetPose.get().heading())
+
                     // Path is then followed
-                    FollowPathCommand(follower, generatedPath.toPedroPath(), holdEnd, maxPower)
+                    FollowPathCommand(follower, path, holdEnd, maxPower)
                 }
             },
             listOf<SubsystemBase>(this)

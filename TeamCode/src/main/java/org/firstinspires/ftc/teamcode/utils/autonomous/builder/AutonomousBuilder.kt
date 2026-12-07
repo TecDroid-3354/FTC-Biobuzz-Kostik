@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.autonomous.builder
+package org.firstinspires.ftc.teamcode.utils.autonomous.builder
 
 import com.pedropathing.math.Pose
 import com.seattlesolvers.solverslib.command.CommandOpMode
@@ -8,12 +8,13 @@ import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.teamcode.Robot
 import org.firstinspires.ftc.teamcode.utils.Alliance
+import org.firstinspires.ftc.teamcode.utils.panels.PanelsFieldDrawer
 
 /**
  * The following class was created with the objective of serving as a template for an autonomous routine.
  * This class is similar to the [org.firstinspires.ftc.teamcode.TeleOpMode], however, the [GamepadEx] and its command are inexistent here.
- * Declared below the [org.firstinspires.ftc.teamcode.Robot] is the [autonomousCommand] which is a [SequentialCommandGroup] and is the only command
- * that will be executed along the whole routine. You can nest inside the [autonomousCommand] several [org.firstinspires.ftc.teamcode.Robot.followPathCMD],
+ * Declared below the [Robot] is the [autonomousCommand] which is a [SequentialCommandGroup] and is the only command
+ * that will be executed along the whole routine. You can nest inside the [autonomousCommand] several [Robot.followPathCMD],
  * [SequentialCommandGroup], [ParallelDeadlineGroup], [InstantCommand], etc.
  * You'll need to create an instance of a org.firstinspires.ftc.teamcode.autonomous.paths.examplePaths.Paths class like [ExamplePaths] and initialize it with an [Alliance]. Once initialized
  * the [AutonomousBuilder] can be initialized with both [Alliance.RED] or [Alliance.BLUE] and paths will be mirrored flawlessly.
@@ -25,6 +26,7 @@ open class AutonomousBuilder(private val alliance: Alliance): CommandOpMode() {
     private lateinit var controller: GamepadEx
     // Robot's declaration
     private lateinit var robot: Robot
+    private lateinit var fieldDrawer: PanelsFieldDrawer
     // TODO Declare an instance of your org.firstinspires.ftc.teamcode.autonomous.paths.examplePaths.Paths class
 
     // Autonomous command declaration
@@ -40,6 +42,13 @@ open class AutonomousBuilder(private val alliance: Alliance): CommandOpMode() {
         // TODO Set starting pose based on the autonomous to follow. Replace the empty Pose.
         robot.initAuto(Pose(0.0, 0.0))
 
+        // Field Drawer
+        fieldDrawer = PanelsFieldDrawer().init()
+            .setStartPose(Pose(0.0, 0.0, 0.0))
+            .setPaths(listOf(
+                // TODO call all the paths being followed in this autonomous. They will be displayed in the Panels field.
+            ))
+
         // Chain commands inside the autonomous command //
         // TODO IMPORTANT. Fill out the requirements of each command nested in here, if not, the robot won't follow any path.
         autonomousCommand = SequentialCommandGroup(
@@ -50,6 +59,7 @@ open class AutonomousBuilder(private val alliance: Alliance): CommandOpMode() {
     // Executed indefinitely after the init button is pressed
     override fun initialize_loop() {
         robot.initLoop()
+        fieldDrawer.updateInit()
     }
 
     override fun preRun() {
@@ -62,6 +72,7 @@ open class AutonomousBuilder(private val alliance: Alliance): CommandOpMode() {
         robot.run()
         robot.onEnd()
         robot.printTelemetry(robot.pTelemetry)
+        fieldDrawer.update(robot.superstructure.follower)
     }
 
     // Executed when the OpMode ends
