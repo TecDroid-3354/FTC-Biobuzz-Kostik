@@ -6,7 +6,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit
 import org.firstinspires.ftc.teamcode.utils.Alliance
 import org.firstinspires.ftc.teamcode.utils.autonomous.MirroredPoseFactory
 
-class FlowerPaths(alliance: Alliance): MirroredPoseFactory(AngleUnit.DEGREES, alliance) {
+class PathsExample(alliance: Alliance): MirroredPoseFactory(AngleUnit.DEGREES, alliance) {
 
     val start = poseFactory.of(61.6258, 131.939, 90.0)
     private val point1 = poseFactory.of(46.6551, 126.6983, 90.0)

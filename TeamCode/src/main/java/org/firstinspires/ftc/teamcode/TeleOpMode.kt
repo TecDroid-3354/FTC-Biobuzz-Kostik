@@ -32,14 +32,18 @@ open class TeleOpMode(val alliance: Alliance): CommandOpMode() {
     }
 
     override fun preRun() {
-        PoseStorage.autonomousEndPose?.let { robot.superstructure.setPose(it) }
+        PoseStorage.autonomousEndPose?.let {  }
         robot.preTeleOp()
     }
 
     override fun run() {
         robot.run()
         robot.printTelemetry(robot.pTelemetry)
-        fieldDrawer.update(robot.superstructure.follower)
+        /**
+         * The superstructure must have a follower in order to dray its position on Panels.
+         * */
+
+         //fieldDrawer.update( robot.superstructure.follower)
     }
 
     override fun end() {}

@@ -72,7 +72,7 @@ open class AutonomousBuilder(private val alliance: Alliance): CommandOpMode() {
         robot.run()
         robot.onEnd()
         robot.printTelemetry(robot.pTelemetry)
-        fieldDrawer.update(robot.superstructure.follower)
+       // fieldDrawer.update(robot.superstructure.follower)
     }
 
     // Executed when the OpMode ends

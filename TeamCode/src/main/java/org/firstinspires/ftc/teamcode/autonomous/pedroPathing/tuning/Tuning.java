@@ -19,23 +19,5 @@ import org.firstinspires.ftc.teamcode.utils.autonomous.PedroPathing;
  * {@code ThreeWheelTuner}, {@code TwoWheelTuner}, {@code OctoQuadTuner}).
  */
 public class Tuning {
-    @Tuner
-    public static Procedure mecanumTuner() {
-        return new MecanumTuner();
-    }
 
-    @Tuner
-    public static Procedure pinpointTuner() {
-        return new PinpointTuner();
-    }
-
-    @Tuner
-    public static Procedure foresightTuner() {
-        return PedroPathing.INSTANCE.createForesightTunerWithPinpoint(Constants.drivetrainConfig, Constants.localizerConfig);
-    }
-
-    @Tuner
-    public static Procedure tests() {
-        return PedroPathing.INSTANCE.createFullMecanumTestWithPinpoint(Constants.drivetrainConfig, Constants.localizerConfig, Constants.foresightConfig);
-    }
 }
