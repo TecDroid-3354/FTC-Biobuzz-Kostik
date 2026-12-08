@@ -13,28 +13,29 @@ object IntakeConstants {
 
     object Tunables {
         @JvmField
-        val isMotorInverted = false
+        val IS_MOTOR_INVERTED = false
         @JvmField
-        val gearRatio = 1.0
+        val GEAR_RATIO = 1.0
         @JvmField
-        val zeroPowerBehavior = Motor.ZeroPowerBehavior.FLOAT
+        val ZERO_POWER_BEHAVIOR = Motor.ZeroPowerBehavior.FLOAT
         @JvmField
-        val ticksPerRevolution = 28.0
+        val TICKS_PER_REVOLUTION = 28.0
         @JvmField
         val PIDF = PIDFCoefficients(1.0, 0.0, 0.2, 0.7)
         @JvmField
-        val maxPower = 6000.0
+        val MAX_POWER = 6000.0
     }
 
     object Configuration {
         private val genericConfig = GenericMotorConfiguration()
-            .withInverted(Tunables.isMotorInverted)
-            .withGearRatio(Tunables.gearRatio)
-            .withTicksPerRev(Tunables.ticksPerRevolution)
-            .withZeroPowerBehavior(Tunables.zeroPowerBehavior)
+            .withInverted(Tunables.IS_MOTOR_INVERTED)
+            .withGearRatio(Tunables.GEAR_RATIO)
+            .withTicksPerRev(Tunables.TICKS_PER_REVOLUTION)
+            .withZeroPowerBehavior(Tunables.ZERO_POWER_BEHAVIOR)
 
-        private val controlConfig = MotorPercentageModeConfiguration()
-            .withMaxPower(Tunables.maxPower)
+        private
+        val controlConfig = MotorPercentageModeConfiguration()
+            .withMaxPower(Tunables.MAX_POWER)
 
         val config = OpMotorExConfiguration()
             .withGenericMotorConfiguration(genericConfig)
