@@ -9,6 +9,8 @@ import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.subsystems.arm.Arm
+import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
+import org.firstinspires.ftc.teamcode.systems.Superstructure
 import org.firstinspires.ftc.teamcode.utils.Alliance
 import org.firstinspires.ftc.teamcode.utils.TecDroidRobot
 import org.firstinspires.ftc.teamcode.utils.extensions.onTrue
@@ -22,7 +24,8 @@ class Robot(
 ): TecDroidRobot(hardwareMap) {
 
     /* Subsystem/Superstructure Declaration */
-    private val arm = Arm(hardwareMap)
+        lateinit var superstructure: Superstructure
+        lateinit var chassis : Mecanum
 
     init {
         //Initialize your subsystem/superstructure
@@ -81,13 +84,13 @@ class Robot(
 
     /* Common method to follow any path */
     override fun followPathCMD(path: Path, holdEnd: Boolean, maxPower: Double): Command {
-        return InstantCommand(TODO()) // Replace with a function that returnts FollowPathCommand() from your mecanum file
+        return InstantCommand(TODO()) // Replace with a function that returns FollowPathCommand() from your mecanum file
     }
 
     /**
      * Write here your controller.button() commands.
      */
     override fun configureBindings() {
-        controller.x().onTrue(arm.toggleCMD())
+        controller.x().onTrue(superstructure.toggleArmCMD())
     }
 }

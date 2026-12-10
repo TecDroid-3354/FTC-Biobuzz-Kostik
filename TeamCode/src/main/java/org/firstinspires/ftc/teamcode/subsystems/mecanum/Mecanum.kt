@@ -1,0 +1,257 @@
+package org.firstinspires.ftc.teamcode.subsystems.mecanum
+
+import com.pedropathing.controllers.PIDController
+import com.pedropathing.drivetrain.DrivePowers
+import com.pedropathing.follower.Follower
+import com.pedropathing.follower.ManualDrive
+import com.pedropathing.math.Pose
+import com.pedropathing.paths.Path
+import com.seattlesolvers.solverslib.command.Command
+import com.seattlesolvers.solverslib.command.Commands
+import com.seattlesolvers.solverslib.command.DeferredCommand
+import com.seattlesolvers.solverslib.command.RunCommand
+import com.seattlesolvers.solverslib.command.SubsystemBase
+import com.seattlesolvers.solverslib.gamepad.GamepadEx
+import com.seattlesolvers.solverslib.geometry.Pose2d
+import com.seattlesolvers.solverslib.geometry.Rotation2d
+import com.seattlesolvers.solverslib.kinematics.wpilibkinematics.ChassisSpeeds
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand
+import com.skeletonarmy.marrow.weaver.PathConfig
+import com.skeletonarmy.marrow.weaver.Weaver
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D
+import org.firstinspires.ftc.teamcode.constants.DriveMultipliers
+import org.firstinspires.ftc.teamcode.constants.FieldTargets
+import org.firstinspires.ftc.teamcode.constants.RobotDimensions
+import org.firstinspires.ftc.teamcode.constants.Zones
+import org.firstinspires.ftc.teamcode.utils.Alliance
+import org.firstinspires.ftc.teamcode.utils.extensions.toPedroPath
+import org.firstinspires.ftc.teamcode.utils.extensions.toPoint
+import org.firstinspires.ftc.teamcode.utils.units.LinearVelocity
+import org.firstinspires.ftc.teamcode.utils.units.Angle
+import java.util.Optional
+import java.util.function.Supplier
+import kotlin.math.abs
+import kotlin.math.atan2
+
+class Mecanum(
+    private val follower: Follower,
+    private val controller: GamepadEx,
+    private val alliance: Alliance
+): SubsystemBase() {
+    private var lastDriveAngle: Angle = Angle(0.0)
+    private var lastDrivePose: Pose = Pose(0.0, 0.0, 0.0)
+
+    init {
+        // Initialization code
+        configureWeaver()
+    }
+
+    /**
+     * Runs in every loop. Follower and telemetry get updated
+     */
+    override fun periodic() {
+        follower.update()
+
+        val odometry = follower.pose()
+
+        lastDrivePose = odometry
+
+
+        // Update angle controller
+//        if (angleController.kP != SubsystemControlGains.MECANUM_ANGLE_PID.p
+//            || angleController.kI != SubsystemControlGains.MECANUM_ANGLE_PID.i
+//            || angleController.kD != SubsystemControlGains.MECANUM_ANGLE_PID.d) {
+//            angleController = PIDController(SubsystemControlGains.MECANUM_ANGLE_PID.p, SubsystemControlGains.MECANUM_ANGLE_PID.i, SubsystemControlGains.MECANUM_ANGLE_PID.d)
+//        }
+    }
+
+    /**
+     * Retrieves the [controller]'s axis readings and converts them into robot's velocity.
+     * The axis get multiplied by each [MecanumConstants.Control] Multiplier and its respective alliance multiplier.
+     * @return a [RunCommand] which set the [Follower]'s TeleOp drive to the [controller]'s axis.
+     */
+    fun driveFollowingScaledDriverInput(driveScalar: Double, headingScalar: Double): Command {
+        return RunCommand({
+            val fieldCentricDrive = ManualDrive.fieldCentric(
+                controller.leftY * DriveMultipliers.FORWARD_VELOCITY_MULTIPLIER * alliance.multiplier * driveScalar,
+                controller.leftX * DriveMultipliers.LATERAL_VELOCITY_MULTIPLIER * alliance.multiplier * driveScalar,
+                -controller.rightX * DriveMultipliers.TURN_VELOCITY_MULTIPLIER * headingScalar,
+                follower.pose().heading()
+            )
+
+            follower.manual(fieldCentricDrive)
+        })
+            .addRequirements(this)
+    }
+
+    fun driveFollowingDriverInput(): Command {
+        return driveFollowingScaledDriverInput(1.0, 1.0)
+    }
+
+    private fun getAngleFromJoystick(x: Double, y: Double): Angle {
+        if (abs(-y) < 0.3 && abs(x) < 0.3) return lastDriveAngle
+
+        val atan2Rad = atan2(
+            -y * alliance.multiplier, x * alliance.multiplier
+        ) + Math.PI
+
+        lastDriveAngle = Angle.fromRadians(atan2Rad)
+
+        return lastDriveAngle
+    }
+
+    /**
+     * Gets the Follower's current position.
+     * @return a [Pose2D] containing the robot's current position in the standard FTC Coordinates
+     */
+    fun getPose(): Pose {
+        return lastDrivePose
+    }
+
+    /**
+     * Gets the [Follower]'s rotation component.
+     * @return a [Rotation2d] as the robot's current heading in radians.
+     */
+    fun getRotation(): Rotation2d {
+        return Rotation2d(lastDrivePose.heading())
+    }
+
+    /**
+     * Gets the current [Follower]'s velocity as a [ChassisSpeeds].
+     * This represents the velocity of the robot in the field.
+     * @return the current in the field's frame
+     */
+    fun getFieldRelativeVelocity(): ChassisSpeeds {
+        return ChassisSpeeds(follower.velocity().vx * 0.0254, follower.velocity().vy * 0.0254, follower.velocity().omega)
+    }
+
+    /**
+     * Gets the current [Follower]'s velocity as a [ChassisSpeeds].
+     * This represents the velocity of the robot.
+     * @return the current robot's velocity in the robot's frame
+     */
+    fun getRobotRelativeVelocity(): ChassisSpeeds {
+        return ChassisSpeeds(follower.twist().vx * 0.0254, follower.twist().vy * 0.0254, follower.twist().omega)
+    }
+
+    /**
+     * Constructs a vector from the robot to a target and returns the projection of the velocity vector onto the distance unit vector.
+     * If the result is positive, then the robot is driving towards the target.
+     * If the result is negative, then the robot is driving away from the target.
+     */
+    fun getRobotRadialVelocity(targetX: Double, targetY: Double, pose: Pose2d): LinearVelocity {
+        val dx = targetX - pose.x
+        val dy = targetY - pose.y
+        val dist = kotlin.math.hypot(dx, dy)
+        if (dist < 1e-5) return LinearVelocity(0.0)
+
+        val vel = follower.velocity()
+        val vxMps = vel.vx * 0.0254
+        val vyMps = vel.vy * 0.0254
+        val radialMps = (vxMps * dx + vyMps * dy) / dist
+        return LinearVelocity.fromMps(radialMps)
+    }
+
+    /**
+     * Constructs a vector from the robot to a target, the rotates it by 90.0 degrees and returns the projection of the velocity vector onto the tangential unit vector.
+     * If the result is positive, then the robot is driving towards the target.
+     * If the result is negative, then the robot is driving away from the target.
+     */
+    fun getRobotTangentialVelocity(targetX: Double, targetY: Double, pose: Pose2d): LinearVelocity {
+        val dx = targetX - pose.x
+        val dy = targetY - pose.y
+        val dist = kotlin.math.hypot(dx, dy)
+        if (dist < 1e-5) return LinearVelocity(0.0)
+
+        val vel = follower.velocity()
+        val vxMps = vel.vx * 0.0254
+        val vyMps = vel.vy * 0.0254
+        // 90-degree CCW rotation of radial unit vector (dx/dist, dy/dist) is (-dy/dist, dx/dist)
+        val tangentialMps = (-vxMps * dy + vyMps * dx) / dist
+        return LinearVelocity.fromMps(tangentialMps)
+    }
+
+    /**
+     * Constructs a vector from the robot to a target and returns its angle plus an [Optional] [Rotation2d]
+     * @return the angle of the vector plus the offset
+     */
+    fun getAngleToTarget(targetX: Double, targetY: Double, currentX: Double, currentY: Double): Double {
+        val subsystemToTargetX = targetX.minus(currentX)
+        val subsystemToTargetY = targetY.minus(currentY)
+
+        val targetAngle = atan2(subsystemToTargetY, subsystemToTargetX)
+
+        return targetAngle
+    }
+
+    fun followPathToTargetFieldPosition(targetPose: Supplier<Pose>, holdEnd: Boolean, maxPower: Double): Command {
+        return DeferredCommand(
+            {
+                val currentPose = getPose()
+
+                // If the distance to the target is too low, it won't follow the path as it is already there
+                if (targetPose.get().distance(currentPose) < MecanumConstants.WeaverConfig.MAX_DISTANCE_TO_FOLLOW_PATH.inches) {
+                    Commands.none()
+                }  else {
+                    lastDriveAngle = Angle.fromRadians(targetPose.get().heading())
+                    // Otherwise, a path is generated by Weaver using .end() instead of .addTarget() / .targets() (Used for intake)
+                    val generatedPath = Weaver.builder()
+                        .start(currentPose.toPoint())
+                        .obstacles(
+                            Zones.HIVE_FRAME_RIGHT_BAR, Zones.HIVE_FRAME_LEFT_BAR, Zones.TOP_FLOWER,
+                            Zones.BOTTOM_FLOWER, Zones.LEFT_FLOWER, Zones.RIGHT_FLOWER
+                        )
+                        .end(targetPose.get().toPoint())
+                        .build()
+                    val path = generatedPath.toPedroPath().linear(currentPose.heading(), targetPose.get().heading())
+
+                    // Path is then followed
+                    FollowPathCommand(follower, path, holdEnd, maxPower)
+                }
+            },
+            listOf<SubsystemBase>(this)
+        )
+    }
+
+    fun followPathCMD(path: Path, holdEnd: Boolean, maxPower: Double): Command {
+        return FollowPathCommand(follower, path, holdEnd, maxPower)
+            .addRequirements(this)
+    }
+
+    /**
+     * Sets a new [Pose] to our robot's chassis.
+     * @param pose a pose representing the new robot's [Pose].
+     */
+    fun setPose(pose: Pose) {
+        follower.setPose(pose)
+        follower.update()
+        lastDrivePose = pose
+    }
+
+    private fun configureWeaver() {
+        Weaver.setConfig(
+            PathConfig()
+                .intakeWidth(0.0)
+                .robotWidth(RobotDimensions.ROBOT_WIDTH.inches)
+                .robotHeight(RobotDimensions.ROBOT_LENGTH.inches)
+                .clearance(MecanumConstants.WeaverConfig.OBSTACLE_CLEARANCE.inches)
+        )
+    }
+
+    private fun initializeWeaver() {
+        for (cycle in 0..10){
+            Weaver.builder()
+                .start(getPose().toPoint())
+                .obstacles(
+                    Zones.HIVE_FRAME_RIGHT_BAR, Zones.HIVE_FRAME_LEFT_BAR, Zones.TOP_FLOWER,
+                    Zones.BOTTOM_FLOWER, Zones.LEFT_FLOWER, Zones.RIGHT_FLOWER
+                )
+                .end(FieldTargets.TOP_FLOWER_INTAKE_POSITION.toPoint())
+                .build()
+        }
+    }
+
+    fun getWeaverConfig(): PathConfig {
+        return Weaver.getConfig()
+    }
+}
