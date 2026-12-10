@@ -13,7 +13,7 @@ object LidConstants {
     object Configuration {
         const val inverted = false
         const val maxPower = 1.0
-        const val gearRatio = 0.5
+        const val gearRatio = 0.5 //TODO Reduction
         val limits = Angle.fromDegrees(0.0)..Angle.fromDegrees(90.0)
         val pidfCoefficients = PIDFCoefficients(1.0, 0.0, 0.5, 0.0)
         val positionTolerance = Angle.fromDegrees(1.0)

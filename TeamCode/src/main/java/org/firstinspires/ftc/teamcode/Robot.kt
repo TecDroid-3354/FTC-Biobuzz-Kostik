@@ -6,6 +6,7 @@ import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.subsystems.arm.Arm
@@ -97,6 +98,9 @@ class Robot(
 
         controller.leftBumper().onTrue(lid.toggleCMD())
 
-        controller.b().onTrue(arm.closeCMD()).onTrue(lid.closeCMD())
+        controller.b().onTrue(SequentialCommandGroup(
+            lid.closeCMD(),
+            arm.closeCMD())
+        )
     }
 }
