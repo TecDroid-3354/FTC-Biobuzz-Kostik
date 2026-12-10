@@ -9,8 +9,11 @@ import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.subsystems.arm.Arm
+import org.firstinspires.ftc.teamcode.subsystems.lid.Lid
 import org.firstinspires.ftc.teamcode.utils.Alliance
 import org.firstinspires.ftc.teamcode.utils.TecDroidRobot
+import org.firstinspires.ftc.teamcode.utils.extensions.b
+import org.firstinspires.ftc.teamcode.utils.extensions.leftBumper
 import org.firstinspires.ftc.teamcode.utils.extensions.onTrue
 import org.firstinspires.ftc.teamcode.utils.extensions.x
 
@@ -23,6 +26,7 @@ class Robot(
 
     /* Subsystem/Superstructure Declaration */
     private val arm = Arm(hardwareMap)
+    private val lid = Lid(hardwareMap)
 
     init {
         //Initialize your subsystem/superstructure
@@ -88,6 +92,11 @@ class Robot(
      * Write here your controller.button() commands.
      */
     override fun configureBindings() {
+
         controller.x().onTrue(arm.toggleCMD())
+
+        controller.leftBumper().onTrue(lid.toggleCMD())
+
+        controller.b().onTrue(arm.closeCMD()).onTrue(lid.closeCMD())
     }
 }
