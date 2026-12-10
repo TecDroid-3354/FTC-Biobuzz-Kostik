@@ -21,8 +21,6 @@ object IntakeConstants {
         @JvmField
         val TICKS_PER_REVOLUTION = 28.0
         @JvmField
-        val PIDF = PIDFCoefficients(1.0, 0.0, 0.2, 0.7)
-        @JvmField
         val MAX_POWER = 6000.0
     }
 
