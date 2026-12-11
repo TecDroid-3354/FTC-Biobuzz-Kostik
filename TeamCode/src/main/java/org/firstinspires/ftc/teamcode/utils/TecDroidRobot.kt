@@ -36,7 +36,7 @@ abstract class TecDroidRobot(private val hardwareMap: HardwareMap): Robot() {
         LynxUtil.clearBulkCache(hardwareMap)
         CommandScheduler.getInstance().run()
         //OpMotorEx.updateAll()
-        //OpServoEx.updateAll()
+        OpServoEx.updateAll()
         //loop()
     }
 }

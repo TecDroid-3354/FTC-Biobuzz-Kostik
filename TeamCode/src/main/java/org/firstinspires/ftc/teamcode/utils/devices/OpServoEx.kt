@@ -144,7 +144,7 @@ class OpServoEx(private val hardwareMap: HardwareMap, private val servoId: Strin
     // TODO() Add comment
     private fun updateServo() {
         if (controlMode == ServoControlMode.RUN_TO_POSITION) {
-            //rtpServo.periodic()
+            rtpServo.periodic()
         }
     }
 
@@ -250,7 +250,7 @@ class RTPServo(hw: HardwareMap, val config: RTPServoConfig) {
     private var previousAngle: Angle = Angle.fromDegrees(0.0)
     // Used for setting a target rotation
     private var targetRotation: Angle = Angle.fromDegrees(0.0)
-    // Keeps track of the number of full rotations in order to obtain the correct servo position along time
+    // Keeps track of the number of full rotations in order to obtain the correct servo position a long time
     private var fullRotations = 0
 
     // The turret controller
