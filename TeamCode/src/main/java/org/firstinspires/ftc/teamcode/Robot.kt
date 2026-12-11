@@ -101,6 +101,7 @@ class Robot(
         controller.b().onTrue(SequentialCommandGroup(
             lid.closeCMD(),
             arm.closeCMD())
+            //Borrar comentario
         )
     }
 }
