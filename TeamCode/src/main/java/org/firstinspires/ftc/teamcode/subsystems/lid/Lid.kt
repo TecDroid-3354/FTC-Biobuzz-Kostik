@@ -4,24 +4,29 @@ import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.SubsystemBase
-import org.firstinspires.ftc.teamcode.utils.devices.OpServoEx
+import com.seattlesolvers.solverslib.hardware.servos.ServoEx
 
 class Lid(hardwareMap: HardwareMap) : SubsystemBase() {
-    private val servo = OpServoEx(hardwareMap, LidConstants.Identification.servoId)
+    private val servo = ServoEx(
+        hardwareMap,
+        LidConstants.Identification.servoId,
+        LidConstants.Configuration.servoMinDegrees,
+        LidConstants.Configuration.servoMaxDegrees
+    )
     private var isOpen = false
 
     init {
-        servo.applyConfiguration(LidConstants.Configuration.servoConfig)
+        servo.setInverted(LidConstants.Configuration.inverted)
         closePosition()
     }
 
     fun openPosition() {
-        servo.runToPosition(LidConstants.Positions.open)
+        servo.set(LidConstants.Positions.open.degrees)
         isOpen = true
     }
 
     fun closePosition() {
-        servo.runToPosition(LidConstants.Positions.closed)
+        servo.set(LidConstants.Positions.closed.degrees)
         isOpen = false
     }
 
