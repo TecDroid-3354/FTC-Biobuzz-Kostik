@@ -30,13 +30,15 @@ class Lid(hardwareMap: HardwareMap) : SubsystemBase() {
         isOpen = false
     }
 
-    fun openPositionCMD(): Command = InstantCommand({ openPosition() })
-
-    fun closePositionCMD(): Command = InstantCommand({ closePosition() })
-
-    fun toggleCMD(): Command = InstantCommand({
+    fun togglePosition() {
         if (isOpen) closePosition() else openPosition()
-    })
+    }
+
+    fun openPositionCMD(): Command = InstantCommand({ openPosition() }, this)
+
+    fun closePositionCMD(): Command = InstantCommand({ closePosition() }, this)
+
+    fun toggleCMD(): Command = InstantCommand({ togglePosition() }, this)
 
     fun closeCMD(): Command = closePositionCMD()
 }

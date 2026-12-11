@@ -3,36 +3,36 @@ package org.firstinspires.ftc.teamcode.subsystems.intake
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
-import com.seattlesolvers.solverslib.command.Subsystem
+import com.seattlesolvers.solverslib.command.SubsystemBase
 import org.firstinspires.ftc.teamcode.utils.devices.OpMotorEx
 
-class Intake (private val hardwareMap: HardwareMap) : Subsystem {
+class Intake (private val hardwareMap: HardwareMap) : SubsystemBase() {
     private lateinit var intakeMotor : OpMotorEx
 
     init {
         configureMotor()
     }
 
-    private fun turnOnIntake() {
+    fun turnOnIntake() {
         intakeMotor.setPower(0.7)
     }
 
-    private fun turnOffIntake() {
+    fun turnOffIntake() {
         intakeMotor.setPower(0.0)
     }
 
-    private fun outtake() {
+    fun outtake() {
         intakeMotor.setPower(-0.7)
     }
 
     fun turnOnIntakeCMD() : Command {
-        return InstantCommand({turnOnIntake()})
+        return InstantCommand({turnOnIntake()}, this)
     }
     fun turnOffIntakeCMD() : Command {
-        return InstantCommand({turnOffIntake()})
+        return InstantCommand({turnOffIntake()}, this)
     }
     fun outtakeCMD() : Command {
-        return InstantCommand({outtake()})
+        return InstantCommand({outtake()}, this)
     }
 
     private fun configureMotor() {

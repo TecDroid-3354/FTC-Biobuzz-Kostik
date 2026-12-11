@@ -1,34 +1,36 @@
 package org.firstinspires.ftc.teamcode.subsystems.indexer
 
 import com.qualcomm.robotcore.hardware.HardwareMap
+import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
+import com.seattlesolvers.solverslib.command.SubsystemBase
 import org.firstinspires.ftc.teamcode.utils.devices.OpMotorEx
 
-class Indexer(private val hardwareMap: HardwareMap) {
+class Indexer(private val hardwareMap: HardwareMap) : SubsystemBase() {
     private lateinit var indexerMotor: OpMotorEx
 
     init {
         configureMotor()
     }
 
-    private fun enableIndexer(){
+    fun enableIndexer(){
         indexerMotor.setPower(0.7)
     }
-    private fun disableIndexer(){
+    fun disableIndexer(){
         indexerMotor.setPower(0.0)
     }
-    private fun inverseIndexer(){
+    fun inverseIndexer(){
         indexerMotor.setPower(-0.7)
     }
 
     fun enableIndexerCMD() : InstantCommand {
-        return InstantCommand({enableIndexer()})
+        return InstantCommand({enableIndexer()}, this)
     }
     fun inverseIndexerCMD() : InstantCommand {
-        return InstantCommand({inverseIndexer()})
+        return InstantCommand({inverseIndexer()}, this)
     }
     fun disableIndexerCMD() : InstantCommand {
-        return InstantCommand({disableIndexer()})
+        return InstantCommand({disableIndexer()}, this)
     }
 
     private fun configureMotor(){

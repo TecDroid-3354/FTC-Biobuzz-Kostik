@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.utils.devices.configurations.motorControlM
 
 object IndexerConstants {
     object Identification {
-        const val INDEXER_MOTOR_ID = "IndexerMotor"
+        const val INDEXER_MOTOR_ID = "indexerMotor"
     }
 
     object Tunables {

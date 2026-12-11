@@ -8,13 +8,10 @@ import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
-import org.firstinspires.ftc.teamcode.subsystems.arm.Arm
 import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
 import org.firstinspires.ftc.teamcode.systems.Superstructure
 import org.firstinspires.ftc.teamcode.utils.Alliance
 import org.firstinspires.ftc.teamcode.utils.TecDroidRobot
-import org.firstinspires.ftc.teamcode.utils.extensions.onTrue
-import org.firstinspires.ftc.teamcode.utils.extensions.x
 
 class Robot(
     alliance: Alliance,
@@ -26,9 +23,15 @@ class Robot(
     /* Subsystem/Superstructure Declaration */
         lateinit var superstructure: Superstructure
         lateinit var chassis : Mecanum
+        private var previousX = false
+        private var previousLeftBumper = false
+        private var previousB = false
+        private var previousOuttake = false
+        private var previousRightTrigger = false
+        private var previousLoopTimeNanos = 0L
 
     init {
-        //Initialize your subsystem/superstructure
+        superstructure = Superstructure(hardwareMap, telemetry)
     }
 
     override fun preAuto(command: Command) {
@@ -57,16 +60,61 @@ class Robot(
     // Robot.kt
     override fun initTeleOp(autoEndPose: Pose) {
         //Set pose and default commands
-
-
-        // Configure Control Bindings
-        configureBindings()
     }
 
     /**
      * Runs periodically, useful for updating variables or configurables.
      */
-    override fun loop() {}
+    override fun loop() {
+        val gamepad = controller.gamepad
+        val leftTrigger = gamepad.left_trigger > 0.1f
+        val leftBumper = gamepad.left_bumper
+        val rightTrigger = gamepad.right_trigger > 0.1f
+
+        if (gamepad.x && !previousX) {
+            superstructure.toggleArm()
+        }
+        if (leftBumper && !previousLeftBumper && !leftTrigger) {
+            superstructure.toggleLid()
+        }
+        if (gamepad.b && !previousB) {
+            superstructure.closeLid()
+            superstructure.closeArm()
+        }
+
+        val outtake = leftTrigger && leftBumper
+        when {
+            outtake -> {
+                if (!previousOuttake) superstructure.closeLid()
+                superstructure.runOuttake()
+            }
+            leftTrigger -> superstructure.runIntake()
+            else -> superstructure.stopIntake()
+        }
+        previousOuttake = outtake
+
+        if (rightTrigger != previousRightTrigger) {
+            superstructure.setShooterEnabled(rightTrigger)
+            previousRightTrigger = rightTrigger
+        }
+
+        val currentTimeNanos = System.nanoTime()
+        if (rightTrigger && previousLoopTimeNanos != 0L) {
+            val elapsedSeconds = ((currentTimeNanos - previousLoopTimeNanos) / 1_000_000_000.0)
+                .coerceIn(0.0, 0.1)
+            superstructure.moveTurret(gamepad.left_stick_x.toDouble(), elapsedSeconds)
+        }
+        previousLoopTimeNanos = currentTimeNanos
+
+        previousX = gamepad.x
+        previousLeftBumper = leftBumper
+        previousB = gamepad.b
+    }
+
+    override fun run() {
+        super.run()
+        loop()
+    }
 
     /**
      * Runs once on the end of OpModes.
@@ -90,7 +138,5 @@ class Robot(
     /**
      * Write here your controller.button() commands.
      */
-    override fun configureBindings() {
-        controller.x().onTrue(superstructure.toggleArmCMD())
-    }
+    override fun configureBindings() {}
 }

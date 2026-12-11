@@ -3,9 +3,10 @@ package org.firstinspires.ftc.teamcode.subsystems.arm
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
+import com.seattlesolvers.solverslib.command.SubsystemBase
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx
 
-class Arm(hardwareMap: HardwareMap) {
+class Arm(hardwareMap: HardwareMap) : SubsystemBase() {
 
     private val leftServo = ServoEx(
         hardwareMap,
@@ -35,7 +36,7 @@ class Arm(hardwareMap: HardwareMap) {
         isActive = true
     }
 
-    private fun moveToInitialPosition() {
+    fun moveToInitialPosition() {
         val angle = ArmConstants.Positions.initial.degrees
         leftServo.set(angle)
         rightServo.set(angle)
@@ -50,9 +51,17 @@ class Arm(hardwareMap: HardwareMap) {
         }
     }
 
-    fun toggleArm(): Command {
-        return InstantCommand({
-            if (isActive) moveToInitialPosition() else activate()
-        })
+    fun openCMD(): Command = InstantCommand({ activate() }, this)
+
+    fun closeCMD(): Command = InstantCommand({ moveToInitialPosition() }, this)
+
+    fun togglePosition() {
+        if (isActive) moveToInitialPosition() else activate()
     }
+
+    fun toggleCMD(): Command = InstantCommand({
+            togglePosition()
+        }, this)
+
+    fun toggleArm(): Command = toggleCMD()
 }

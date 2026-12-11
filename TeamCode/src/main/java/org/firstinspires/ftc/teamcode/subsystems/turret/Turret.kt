@@ -1,11 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems.turret
 
 import com.bylazar.telemetry.TelemetryManager
-import com.qualcomm.robotcore.hardware.AnalogInput
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
+import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.RunCommand
-import com.seattlesolvers.solverslib.command.Subsystem
+import com.seattlesolvers.solverslib.command.SubsystemBase
 import com.seattlesolvers.solverslib.geometry.Rotation2d
 import com.seattlesolvers.solverslib.util.Debouncer
 import com.seattlesolvers.solverslib.util.MathUtils
@@ -18,13 +18,11 @@ import org.firstinspires.ftc.teamcode.utils.units.Angle
 import java.util.function.Supplier
 import kotlin.math.abs
 
-class Turret(private var hardwareMap: HardwareMap) : Subsystem {
+class Turret(private var hardwareMap: HardwareMap) : SubsystemBase() {
     private lateinit var leftTurretServo : OpServoEx
     private lateinit var rightTurretServo : OpServoEx
-    private lateinit var turretEncoder : AnalogInput
 
     private var turretTargetAngle: Angle = Angle()
-
     private var turretAngle: Angle = Angle()
 
     private var configurableTurretAngle: Angle = Angle()
@@ -33,15 +31,7 @@ class Turret(private var hardwareMap: HardwareMap) : Subsystem {
 
     init {
         configureServos()
-    }
-
-    /** Runs every cycle */
-    override fun periodic() {
-        turretAngle = readEncoderAngle()
-//
-//        if (configurableTurretAngle.degrees.equals(SubsystemConfigurableTargets.TURRET_CONFIGURABLE_DEGREES).not()) {
-//            updateTurretConfigurableAngle(SubsystemConfigurableTargets.TURRET_CONFIGURABLE_DEGREES)
-//        }
+        setTurretZeroAngle().run()
     }
 
     private fun Angle.correctTurretZero(): Angle {
@@ -58,24 +48,27 @@ class Turret(private var hardwareMap: HardwareMap) : Subsystem {
 
     fun setTurretZeroAngle(): Runnable {
         return {
-            turretTargetAngle = SubsystemPresetTargets.TURRET_HOME_ANGLE
-
-            rightTurretServo.setServoPosition(SubsystemPresetTargets.TURRET_HOME_ANGLE.correctTurretZero(),
+            turretAngle = SubsystemPresetTargets.TURRET_HOME_ANGLE.correctTurretZero()
+            turretTargetAngle = turretAngle
+            rightTurretServo.setServoPosition(turretAngle,
                 SubsystemLimits.TURRET_ANGLE_LIMITS, TurretConstants.Tunable.GEAR_RATIO)
-            leftTurretServo.setServoPosition(SubsystemPresetTargets.TURRET_HOME_ANGLE.correctTurretZero(),
+            leftTurretServo.setServoPosition(turretAngle,
                 SubsystemLimits.TURRET_ANGLE_LIMITS, TurretConstants.Tunable.GEAR_RATIO)
         }
     }
+
+    fun setTurretZeroAngleCMD(): Command = InstantCommand(setTurretZeroAngle(), this)
 
     fun setTurretConfigurableAngle(): Runnable {
         return {
             val clampedAngleDeg = MathUtils.clamp(configurableTurretAngle.degrees, SubsystemLimits.TURRET_ANGLE_LIMITS.start.degrees,
                 SubsystemLimits.TURRET_ANGLE_LIMITS.endInclusive.degrees)
-            turretTargetAngle = Angle.fromDegrees(clampedAngleDeg)
+            turretAngle = Angle.fromDegrees(clampedAngleDeg).correctTurretZero()
+            turretTargetAngle = turretAngle
 
-            rightTurretServo.setServoPosition(configurableTurretAngle.correctTurretZero(),
+            rightTurretServo.setServoPosition(turretAngle,
                 SubsystemLimits.TURRET_ANGLE_LIMITS, TurretConstants.Tunable.GEAR_RATIO)
-            leftTurretServo.setServoPosition(configurableTurretAngle.correctTurretZero(),
+            leftTurretServo.setServoPosition(turretAngle,
                 SubsystemLimits.TURRET_ANGLE_LIMITS, TurretConstants.Tunable.GEAR_RATIO)
         }
     }
@@ -84,13 +77,87 @@ class Turret(private var hardwareMap: HardwareMap) : Subsystem {
         return {
             val clampedAngleDeg = MathUtils.clamp(turretCalculatedAngle.degrees, SubsystemLimits.TURRET_ANGLE_LIMITS.start.degrees,
                 SubsystemLimits.TURRET_ANGLE_LIMITS.endInclusive.degrees)
-            turretTargetAngle = Angle.fromDegrees(clampedAngleDeg)
+            val clampedAngle = Angle.fromDegrees(clampedAngleDeg)
+            turretAngle = clampedAngle.correctTurretZero()
+            turretTargetAngle = turretAngle
 
-            rightTurretServo.setServoPosition(turretCalculatedAngle.correctTurretZero(),
+            rightTurretServo.setServoPosition(turretAngle,
                 SubsystemLimits.TURRET_ANGLE_LIMITS, TurretConstants.Tunable.GEAR_RATIO)
-            leftTurretServo.setServoPosition(turretCalculatedAngle.correctTurretZero(),
+            leftTurretServo.setServoPosition(turretAngle,
                 SubsystemLimits.TURRET_ANGLE_LIMITS, TurretConstants.Tunable.GEAR_RATIO)
         }
+    }
+
+    fun manualControlCMD(joystickX: () -> Double): Command {
+        var previousTimeNanos = 0L
+
+        return RunCommand({
+            val currentTimeNanos = System.nanoTime()
+            if (previousTimeNanos == 0L) {
+                previousTimeNanos = currentTimeNanos
+            } else {
+                val elapsedSeconds = (currentTimeNanos - previousTimeNanos) / 1_000_000_000.0
+                val input = joystickX()
+                if (abs(input) > TurretConstants.Tunable.MANUAL_JOYSTICK_DEADZONE) {
+                    val target = turretAngle.plus(
+                        Angle.fromDegrees(
+                            input * TurretConstants.Tunable.MANUAL_ROTATION_RATE_DEGREES_PER_SECOND *
+                                elapsedSeconds
+                        )
+                    )
+                    val clampedTarget = Angle.fromDegrees(
+                        MathUtils.clamp(
+                            target.degrees,
+                            SubsystemLimits.TURRET_ANGLE_LIMITS.start.degrees,
+                            SubsystemLimits.TURRET_ANGLE_LIMITS.endInclusive.degrees
+                        )
+                    )
+                    turretAngle = clampedTarget
+                    turretTargetAngle = clampedTarget
+                    leftTurretServo.setServoPosition(
+                        clampedTarget,
+                        SubsystemLimits.TURRET_ANGLE_LIMITS,
+                        TurretConstants.Tunable.GEAR_RATIO
+                    )
+                    rightTurretServo.setServoPosition(
+                        clampedTarget,
+                        SubsystemLimits.TURRET_ANGLE_LIMITS,
+                        TurretConstants.Tunable.GEAR_RATIO
+                    )
+                }
+                previousTimeNanos = currentTimeNanos
+            }
+        }, this)
+    }
+
+    fun manualControl(joystickX: Double, elapsedSeconds: Double) {
+        if (abs(joystickX) <= TurretConstants.Tunable.MANUAL_JOYSTICK_DEADZONE) return
+
+        val target = turretAngle.plus(
+            Angle.fromDegrees(
+                joystickX * TurretConstants.Tunable.MANUAL_ROTATION_RATE_DEGREES_PER_SECOND *
+                    elapsedSeconds
+            )
+        )
+        val clampedTarget = Angle.fromDegrees(
+            MathUtils.clamp(
+                target.degrees,
+                SubsystemLimits.TURRET_ANGLE_LIMITS.start.degrees,
+                SubsystemLimits.TURRET_ANGLE_LIMITS.endInclusive.degrees
+            )
+        )
+        turretAngle = clampedTarget
+        turretTargetAngle = clampedTarget
+        leftTurretServo.setServoPosition(
+            clampedTarget,
+            SubsystemLimits.TURRET_ANGLE_LIMITS,
+            TurretConstants.Tunable.GEAR_RATIO
+        )
+        rightTurretServo.setServoPosition(
+            clampedTarget,
+            SubsystemLimits.TURRET_ANGLE_LIMITS,
+            TurretConstants.Tunable.GEAR_RATIO
+        )
     }
 
     fun setTurretCalculatedAngleCMD(chassisRelativeTargetAngle: Supplier<Rotation2d>, chassisCurrentRotation: Supplier<Rotation2d>): Command {
@@ -118,17 +185,10 @@ class Turret(private var hardwareMap: HardwareMap) : Subsystem {
 
     fun getTurretAbsoluteAngle(): Angle { return turretAngle }
 
-    private fun readEncoderAngle(): Angle {
-        val currentAngle = (turretEncoder.voltage / TurretConstants.Configuration.MAX_VOLTAGE.volts) *
-                (if (TurretConstants.Tunable.IS_LEFT_SERVO_INVERTED) -360.0 else 360.0)
-        val transformedAngle = currentAngle - TurretConstants.Tunable.TURRET_ENCODER_ANGLE_OFFSET.degrees
-        return Angle.fromDegrees(normalizeDegrees(transformedAngle))
-    }
-
     // Log useful values
     fun log(telemetry: TelemetryManager) {
         telemetry.addLine("Turret")
-        telemetry.addData("Turret Angle Degrees", getTurretAbsoluteAngle().degrees * TurretConstants.Tunable.GEAR_RATIO)
+        telemetry.addData("Estimated Turret Angle Degrees", getTurretAbsoluteAngle().degrees * TurretConstants.Tunable.GEAR_RATIO)
         telemetry.addData("Turret Target Angle Degrees", turretTargetAngle.degrees)
         telemetry.addData("Turret at target", getIsAtTarget())
     }
@@ -141,6 +201,5 @@ class Turret(private var hardwareMap: HardwareMap) : Subsystem {
         leftTurretServo.applyConfiguration(TurretConstants.Configuration.leftServoConfig)
         rightTurretServo.applyConfiguration(TurretConstants.Configuration.rightServoConfig)
 
-        turretEncoder = hardwareMap.get(AnalogInput::class.java, TurretConstants.Identification.TURRET_ABSOLUTE_ID)
     }
 }
