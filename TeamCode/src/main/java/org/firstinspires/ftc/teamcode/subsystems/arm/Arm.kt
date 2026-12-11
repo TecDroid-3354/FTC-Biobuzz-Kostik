@@ -50,12 +50,9 @@ class Arm(hardwareMap: HardwareMap) {
         }
     }
 
-    fun toggleCMD(): Command {
+    fun toggleArm(): Command {
         return InstantCommand({
             if (isActive) moveToInitialPosition() else activate()
         })
-    }
-    fun closeCMD(): Command {
-        return InstantCommand({ moveToInitialPosition() })
     }
 }
