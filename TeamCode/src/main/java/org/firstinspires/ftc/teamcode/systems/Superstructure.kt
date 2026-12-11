@@ -40,6 +40,11 @@ class Superstructure(
     }
 
     fun toggleArmCMD() : Command{
-        return InstantCommand({arm.toggleCMD()})
+        return InstantCommand({arm.toggleArm()})
     }
+
+    fun shootCMD(): Command{
+        return InstantCommand({shooter.shoot()})
+    }
+
 }
