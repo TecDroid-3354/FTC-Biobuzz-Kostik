@@ -6,12 +6,24 @@ import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
 import org.firstinspires.ftc.teamcode.systems.Superstructure
 import org.firstinspires.ftc.teamcode.utils.Alliance
 import org.firstinspires.ftc.teamcode.utils.TecDroidRobot
+import org.firstinspires.ftc.teamcode.utils.extensions.a
+import org.firstinspires.ftc.teamcode.utils.extensions.b
+import org.firstinspires.ftc.teamcode.utils.extensions.leftBumper
+import org.firstinspires.ftc.teamcode.utils.extensions.leftTrigger
+import org.firstinspires.ftc.teamcode.utils.extensions.onFalse
+import org.firstinspires.ftc.teamcode.utils.extensions.onTrue
+import org.firstinspires.ftc.teamcode.utils.extensions.rightBumper
+import org.firstinspires.ftc.teamcode.utils.extensions.rightTrigger
+import org.firstinspires.ftc.teamcode.utils.extensions.whileTrue
+import org.firstinspires.ftc.teamcode.utils.extensions.x
+import org.firstinspires.ftc.teamcode.utils.extensions.y
 
 class Robot(
     alliance: Alliance,
@@ -21,14 +33,10 @@ class Robot(
 ): TecDroidRobot(hardwareMap) {
 
     /* Subsystem/Superstructure Declaration */
-        lateinit var superstructure: Superstructure
+
+    var superstructure: Superstructure
+
         lateinit var chassis : Mecanum
-        private var previousX = false
-        private var previousLeftBumper = false
-        private var previousB = false
-        private var previousOuttake = false
-        private var previousRightTrigger = false
-        private var previousLoopTimeNanos = 0L
 
     init {
         superstructure = Superstructure(hardwareMap, telemetry)
@@ -60,61 +68,13 @@ class Robot(
     // Robot.kt
     override fun initTeleOp(autoEndPose: Pose) {
         //Set pose and default commands
+        configureBindings()
     }
 
     /**
      * Runs periodically, useful for updating variables or configurables.
      */
-    override fun loop() {
-        val gamepad = controller.gamepad
-        val leftTrigger = gamepad.left_trigger > 0.1f
-        val leftBumper = gamepad.left_bumper
-        val rightTrigger = gamepad.right_trigger > 0.1f
-
-        if (gamepad.x && !previousX) {
-            superstructure.toggleArm()
-        }
-        if (leftBumper && !previousLeftBumper && !leftTrigger) {
-            superstructure.toggleLid()
-        }
-        if (gamepad.b && !previousB) {
-            superstructure.closeLid()
-            superstructure.closeArm()
-        }
-
-        val outtake = leftTrigger && leftBumper
-        when {
-            outtake -> {
-                if (!previousOuttake) superstructure.closeLid()
-                superstructure.runOuttake()
-            }
-            leftTrigger -> superstructure.runIntake()
-            else -> superstructure.stopIntake()
-        }
-        previousOuttake = outtake
-
-        if (rightTrigger != previousRightTrigger) {
-            superstructure.setShooterEnabled(rightTrigger)
-            previousRightTrigger = rightTrigger
-        }
-
-        val currentTimeNanos = System.nanoTime()
-        if (rightTrigger && previousLoopTimeNanos != 0L) {
-            val elapsedSeconds = ((currentTimeNanos - previousLoopTimeNanos) / 1_000_000_000.0)
-                .coerceIn(0.0, 0.1)
-            superstructure.moveTurret(gamepad.left_stick_x.toDouble(), elapsedSeconds)
-        }
-        previousLoopTimeNanos = currentTimeNanos
-
-        previousX = gamepad.x
-        previousLeftBumper = leftBumper
-        previousB = gamepad.b
-    }
-
-    override fun run() {
-        super.run()
-        loop()
-    }
+    override fun loop() {}
 
     /**
      * Runs once on the end of OpModes.
@@ -128,6 +88,10 @@ class Robot(
     override fun printTelemetry(telemetryManager: TelemetryManager) {
         // Add here your telemetry. telemetryManager.addData("Name", variable)
         telemetryManager.update()
+
+        telemetry.addData("LT raw", controller.gamepad.left_trigger)
+        telemetry.addData("RT raw", controller.gamepad.right_trigger)
+        telemetry.update()
     }
 
     /* Common method to follow any path */
@@ -138,5 +102,34 @@ class Robot(
     /**
      * Write here your controller.button() commands.
      */
-    override fun configureBindings() {}
+    override fun configureBindings() {
+        controller.x().onTrue(superstructure.toggleArmCMD())
+
+        controller.leftBumper().onTrue(superstructure.toggleLidCMD())
+
+        controller.b().onTrue(
+            SequentialCommandGroup(
+                superstructure.closeLidCMD(),
+                superstructure.closeArmCMD()
+            )
+        )
+
+        controller.y().onTrue(superstructure.outtakeCMD())
+
+        controller.y().onFalse(superstructure.stopIntakeCMD())
+
+        controller.leftTrigger().onTrue(superstructure.intakeCMD())
+
+        controller.leftTrigger().onFalse(superstructure.stopIntakeCMD())
+
+        controller.rightTrigger().onTrue(superstructure.shootCMD())
+
+        controller.rightTrigger().onFalse(superstructure.stopShooterCMD())
+
+        controller.rightBumper().whileTrue(
+            superstructure.manualTurretCMD { controller.leftX }
+        )
+
+        controller.a().onTrue(superstructure.turretHomeCMD())
+    }
 }

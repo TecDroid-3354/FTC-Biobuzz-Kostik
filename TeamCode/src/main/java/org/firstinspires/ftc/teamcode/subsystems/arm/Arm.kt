@@ -36,32 +36,18 @@ class Arm(hardwareMap: HardwareMap) : SubsystemBase() {
         isActive = true
     }
 
-    fun moveToInitialPosition() {
+    private fun moveToInitialPosition() {
         val angle = ArmConstants.Positions.initial.degrees
         leftServo.set(angle)
         rightServo.set(angle)
         isActive = false
     }
 
-    fun currentArmAngle(): Double {
-        return if (isActive) {
-            ArmConstants.Positions.active.degrees
-        } else {
-            ArmConstants.Positions.initial.degrees
-        }
-    }
-
-    fun openCMD(): Command = InstantCommand({ activate() }, this)
-
-    fun closeCMD(): Command = InstantCommand({ moveToInitialPosition() }, this)
-
     fun togglePosition() {
         if (isActive) moveToInitialPosition() else activate()
     }
 
-    fun toggleCMD(): Command = InstantCommand({
-            togglePosition()
-        }, this)
+    fun toggleCMD(): Command = InstantCommand({ togglePosition() }, this)
 
-    fun toggleArm(): Command = toggleCMD()
+    fun closeCMD(): Command = InstantCommand({ moveToInitialPosition() }, this)
 }

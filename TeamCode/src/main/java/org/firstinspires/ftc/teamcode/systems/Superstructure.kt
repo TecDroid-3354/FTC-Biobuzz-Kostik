@@ -7,7 +7,6 @@ import com.seattlesolvers.solverslib.command.SubsystemBase
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.subsystems.arm.Arm
 import org.firstinspires.ftc.teamcode.subsystems.hood.Hood
-import org.firstinspires.ftc.teamcode.subsystems.hood.HoodConstants
 import org.firstinspires.ftc.teamcode.subsystems.indexer.Indexer
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake
 import org.firstinspires.ftc.teamcode.subsystems.lid.Lid
@@ -17,10 +16,9 @@ import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
 
 class Superstructure(
     val hardwareMap: HardwareMap,
-    val telemetry: Telemetry):
-    SubsystemBase() {
-
-    lateinit var arm : Arm
+    val telemetry: Telemetry
+) : SubsystemBase() {
+    lateinit var arm: Arm
     lateinit var hood: Hood
     lateinit var indexer: Indexer
     lateinit var intake: Intake
@@ -33,7 +31,7 @@ class Superstructure(
         subsystemInitialization()
     }
 
-    fun subsystemInitialization(){
+    fun subsystemInitialization() {
         arm = Arm(hardwareMap)
         hood = Hood(hardwareMap)
         indexer = Indexer(hardwareMap)
@@ -43,11 +41,17 @@ class Superstructure(
         turret = Turret(hardwareMap)
     }
 
-    fun toggleArmCMD(): Command = arm.toggleCMD()
-    fun closeArmCMD(): Command = arm.closeCMD()
+    fun toggleArmCMD(): Command =
+        arm.toggleCMD()
 
-    fun toggleLidCMD(): Command = lid.toggleCMD()
-    fun closeLidCMD(): Command = lid.closeCMD()
+    fun closeArmCMD(): Command =
+        arm.closeCMD()
+
+    fun toggleLidCMD(): Command =
+        lid.toggleCMD()
+
+    fun closeLidCMD(): Command =
+        lid.closeCMD()
 
     fun shootCMD(): Command = ParallelCommandGroup(
         hood.shootingPositionCMD(),
@@ -75,43 +79,9 @@ class Superstructure(
         indexer.inverseIndexerCMD()
     )
 
-    fun indexerCMD(): Command = indexer.enableIndexerCMD()
-    fun stopIndexerCMD(): Command = indexer.disableIndexerCMD()
+    fun turretHomeCMD(): Command =
+        turret.setTurretZeroAngleCMD()
 
-    fun turretHomeCMD(): Command = turret.setTurretZeroAngleCMD()
-    fun manualTurretCMD(joystickX: () -> Double): Command = turret.manualControlCMD(joystickX)
-
-    fun toggleArm() = arm.togglePosition()
-    fun closeArm() = arm.moveToInitialPosition()
-    fun toggleLid() = lid.togglePosition()
-    fun closeLid() = lid.closePosition()
-
-    fun runIntake() {
-        intake.turnOnIntake()
-        indexer.enableIndexer()
-    }
-
-    fun runOuttake() {
-        intake.outtake()
-        indexer.inverseIndexer()
-    }
-
-    fun stopIntake() {
-        intake.turnOffIntake()
-        indexer.disableIndexer()
-    }
-
-    fun setShooterEnabled(enabled: Boolean) {
-        if (enabled) {
-            hood.setAngle(HoodConstants.Positions.shooting)
-            shooter.shoot()
-        } else {
-            shooter.stopShoot()
-            hood.setAngle(HoodConstants.Positions.initial)
-        }
-    }
-
-    fun moveTurret(joystickX: Double, elapsedSeconds: Double) {
-        turret.manualControl(joystickX, elapsedSeconds)
-    }
+    fun manualTurretCMD(joystickX: () -> Double): Command =
+        turret.manualControlCMD(joystickX)
 }
