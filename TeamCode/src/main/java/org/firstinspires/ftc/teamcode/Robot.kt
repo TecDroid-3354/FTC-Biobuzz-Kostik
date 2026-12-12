@@ -91,6 +91,10 @@ class Robot(
 
         telemetry.addData("LT raw", controller.gamepad.left_trigger)
         telemetry.addData("RT raw", controller.gamepad.right_trigger)
+        telemetry.addData("Intake measured RPM", superstructure.intake.getMeasuredRPM())
+        telemetry.addData("Indexer measured RPM", superstructure.indexer.getMeasuredRPM())
+        telemetry.addData("Shooter left measured RPM", superstructure.shooter.getLeftMeasuredRPM())
+        telemetry.addData("Shooter right measured RPM", superstructure.shooter.getRightMeasuredRPM())
         telemetry.update()
     }
 

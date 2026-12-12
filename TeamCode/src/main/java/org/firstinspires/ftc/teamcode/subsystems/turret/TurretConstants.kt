@@ -24,8 +24,8 @@ object TurretConstants {
         @JvmField
         val ZERO_POWER_BEHAVIOUR = Motor.ZeroPowerBehavior.BRAKE
 
-        val turretServosRange = Angle.fromDegrees(-158.18)..Angle.fromDegrees(156.54)
-        const val MANUAL_ROTATION_RATE_DEGREES_PER_SECOND = 90.0
+        val turretServosRange = Angle.fromDegrees(-160.0)..Angle.fromDegrees(160.0)
+        const val MANUAL_ROTATION_RATE_DEGREES_PER_SECOND = 180.0
         const val MANUAL_JOYSTICK_DEADZONE = 0.1
     }
 

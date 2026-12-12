@@ -25,6 +25,8 @@ class Intake (private val hardwareMap: HardwareMap) : SubsystemBase() {
         intakeMotor.setPower(-0.7)
     }
 
+    fun getMeasuredRPM(): Double = intakeMotor.getVelocity().get().rpm
+
     fun turnOnIntakeCMD() : Command {
         return InstantCommand({turnOnIntake()}, this)
     }

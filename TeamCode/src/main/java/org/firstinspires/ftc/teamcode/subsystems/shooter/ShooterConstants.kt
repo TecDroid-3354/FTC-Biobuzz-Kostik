@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystems.shooter
 
-import com.qualcomm.robotcore.hardware.PIDCoefficients
-import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward
 import com.seattlesolvers.solverslib.hardware.motors.Motor
 import org.firstinspires.ftc.teamcode.utils.configurations.OpMotorExConfiguration
 import org.firstinspires.ftc.teamcode.utils.devices.configurations.genericConfigurations.GenericMotorConfiguration
-import org.firstinspires.ftc.teamcode.utils.devices.configurations.motorControlModeConfiguration.MotorVelocityModeConfiguration
+import org.firstinspires.ftc.teamcode.utils.devices.configurations.motorControlModeConfiguration.MotorPercentageModeConfiguration
 
 object ShooterConstants {
 
@@ -20,13 +18,9 @@ object ShooterConstants {
         @JvmField
         val ticksPerRev = 28.0
         @JvmField
-        var velocityCoefficients = PIDCoefficients(1.0,0.0,0.0)
-        @JvmField
-        var feedForward = SimpleMotorFeedforward(1.0,0.0,0.0)
-        @JvmField
         var targetRPM = 6000.0
-        @JvmField
-        var toleranceRPM = 100.0
+        const val nominalMaxRPM = 6000.0
+        const val maxPower = 1.0
         @JvmField
         var inverted = false
         val zeroPowerBehavior = Motor.ZeroPowerBehavior.FLOAT
@@ -34,34 +28,30 @@ object ShooterConstants {
 
     object Configuration {
         private val leftMotorConfiguration = GenericMotorConfiguration()
-            .withCachingTolerance(Tuneables.toleranceRPM)
             .withInverted(Tuneables.inverted)
             .withGearRatio(Tuneables.gearRatio)
             .withTicksPerRev(Tuneables.ticksPerRev)
             .withZeroPowerBehavior(Tuneables.zeroPowerBehavior)
 
         private val rightMotorConfiguration = GenericMotorConfiguration()
-            .withCachingTolerance(Tuneables.toleranceRPM)
             .withInverted(Tuneables.inverted)
             .withGearRatio(Tuneables.gearRatio)
             .withTicksPerRev(Tuneables.ticksPerRev)
             .withZeroPowerBehavior(Tuneables.zeroPowerBehavior)
 
-        val leftGenericConfiguration = MotorVelocityModeConfiguration()
-            .withVelocityCoefficients(Tuneables.velocityCoefficients)
-            .withFeedforwardCoefficients(Tuneables.feedForward)
+        private val leftControlConfiguration = MotorPercentageModeConfiguration()
+            .withMaxPower(Tuneables.maxPower)
 
-        val rightGenericConfiguration = MotorVelocityModeConfiguration()
-            .withVelocityCoefficients(Tuneables.velocityCoefficients)
-            .withFeedforwardCoefficients(Tuneables.feedForward)
+        private val rightControlConfiguration = MotorPercentageModeConfiguration()
+            .withMaxPower(Tuneables.maxPower)
 
         val leftConfiguration = OpMotorExConfiguration(
             leftMotorConfiguration,
-            leftGenericConfiguration
+            leftControlConfiguration
         )
         val rightConfiguration = OpMotorExConfiguration(
             rightMotorConfiguration,
-            rightGenericConfiguration
+            rightControlConfiguration
         )
     }
 

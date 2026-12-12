@@ -23,6 +23,8 @@ class Indexer(private val hardwareMap: HardwareMap) : SubsystemBase() {
         indexerMotor.setPower(-0.7)
     }
 
+    fun getMeasuredRPM(): Double = indexerMotor.getVelocity().get().rpm
+
     fun enableIndexerCMD() : InstantCommand {
         return InstantCommand({enableIndexer()}, this)
     }

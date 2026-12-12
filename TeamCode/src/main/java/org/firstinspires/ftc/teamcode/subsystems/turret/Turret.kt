@@ -99,9 +99,10 @@ class Turret(private var hardwareMap: HardwareMap) : SubsystemBase() {
                 val elapsedSeconds = (currentTimeNanos - previousTimeNanos) / 1_000_000_000.0
                 val input = joystickX()
                 if (abs(input) > TurretConstants.Tunable.MANUAL_JOYSTICK_DEADZONE) {
+                    val direction = if (input > 0.0) 1.0 else -1.0
                     val target = turretAngle.plus(
                         Angle.fromDegrees(
-                            input * TurretConstants.Tunable.MANUAL_ROTATION_RATE_DEGREES_PER_SECOND *
+                            direction * TurretConstants.Tunable.MANUAL_ROTATION_RATE_DEGREES_PER_SECOND *
                                 elapsedSeconds
                         )
                     )
@@ -133,9 +134,10 @@ class Turret(private var hardwareMap: HardwareMap) : SubsystemBase() {
     fun manualControl(joystickX: Double, elapsedSeconds: Double) {
         if (abs(joystickX) <= TurretConstants.Tunable.MANUAL_JOYSTICK_DEADZONE) return
 
+        val direction = if (joystickX > 0.0) 1.0 else -1.0
         val target = turretAngle.plus(
             Angle.fromDegrees(
-                joystickX * TurretConstants.Tunable.MANUAL_ROTATION_RATE_DEGREES_PER_SECOND *
+                direction * TurretConstants.Tunable.MANUAL_ROTATION_RATE_DEGREES_PER_SECOND *
                     elapsedSeconds
             )
         )

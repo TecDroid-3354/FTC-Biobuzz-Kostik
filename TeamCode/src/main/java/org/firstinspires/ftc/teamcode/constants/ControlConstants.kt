@@ -21,7 +21,7 @@ object SubsystemTolerances{
 }
 
 object SubsystemLimits{
-    val TURRET_ANGLE_LIMITS = Angle.fromDegrees(-159.0)..Angle.fromDegrees(157.0)
+    val TURRET_ANGLE_LIMITS = Angle.fromDegrees(-160.0)..Angle.fromDegrees(160.0)
 }
 
 object SubsystemPresetTargets{
