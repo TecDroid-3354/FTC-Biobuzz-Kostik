@@ -3,14 +3,16 @@ package org.firstinspires.ftc.teamcode.systems
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.command.SubsystemBase
+import com.seattlesolvers.solverslib.command.WaitUntilCommand
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.subsystems.arm.Arm
 import org.firstinspires.ftc.teamcode.subsystems.hood.Hood
 import org.firstinspires.ftc.teamcode.subsystems.indexer.Indexer
 import org.firstinspires.ftc.teamcode.subsystems.intake.Intake
 import org.firstinspires.ftc.teamcode.subsystems.lid.Lid
-import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
+//import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
 
@@ -23,7 +25,8 @@ class Superstructure(
     lateinit var indexer: Indexer
     lateinit var intake: Intake
     lateinit var lid: Lid
-    lateinit var mecanum: Mecanum
+
+    //lateinit var mecanum: Mecanum
     lateinit var shooter: Shooter
     lateinit var turret: Turret
 
@@ -58,14 +61,31 @@ class Superstructure(
         shooter.shootCMD()
     )
 
+    fun spinUpThenIntakeCMD(): Command = SequentialCommandGroup(
+        shootCMD(),
+        WaitUntilCommand { shooter.hasReachedTargetRPM() },
+        closeLidCMD(),
+        intakeCMD()
+    )
+
     fun stopShooterCMD(): Command = ParallelCommandGroup(
         shooter.stopShootCMD(),
         hood.initialPositionCMD()
     )
 
+    fun stopShootSequenceCMD(): Command = ParallelCommandGroup(
+        stopShooterCMD(),
+        stopIntakeCMD()
+    )
+
     fun intakeCMD(): Command = ParallelCommandGroup(
         intake.turnOnIntakeCMD(),
         indexer.enableIndexerCMD()
+    )
+
+    fun intakeWithActiveLidCMD(): Command = ParallelCommandGroup(
+        intakeCMD(),
+        lid.openPositionCMD()
     )
 
     fun stopIntakeCMD(): Command = ParallelCommandGroup(

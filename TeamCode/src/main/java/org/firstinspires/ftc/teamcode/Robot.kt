@@ -109,7 +109,7 @@ class Robot(
     override fun configureBindings() {
         controller.x().onTrue(superstructure.toggleArmCMD())
 
-        controller.leftBumper().onTrue(superstructure.toggleLidCMD())
+        controller.y().onTrue(superstructure.toggleLidCMD())
 
         controller.b().onTrue(
             SequentialCommandGroup(
@@ -118,17 +118,16 @@ class Robot(
             )
         )
 
-        controller.y().onTrue(superstructure.outtakeCMD())
+        controller.leftBumper().onTrue(superstructure.outtakeCMD())
+        controller.leftBumper().onFalse(superstructure.stopIntakeCMD())
 
-        controller.y().onFalse(superstructure.stopIntakeCMD())
-
-        controller.leftTrigger().onTrue(superstructure.intakeCMD())
+        controller.leftTrigger().onTrue(superstructure.intakeWithActiveLidCMD())
 
         controller.leftTrigger().onFalse(superstructure.stopIntakeCMD())
 
-        controller.rightTrigger().onTrue(superstructure.shootCMD())
+        controller.rightTrigger().onTrue(superstructure.spinUpThenIntakeCMD())
 
-        controller.rightTrigger().onFalse(superstructure.stopShooterCMD())
+        controller.rightTrigger().onFalse(superstructure.stopShootSequenceCMD())
 
         controller.rightBumper().whileTrue(
             superstructure.manualTurretCMD { controller.leftX }

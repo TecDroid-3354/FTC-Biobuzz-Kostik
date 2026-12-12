@@ -5,6 +5,7 @@ import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.SubsystemBase
 import org.firstinspires.ftc.teamcode.utils.devices.OpMotorEx
+import kotlin.math.abs
 
 class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
 
@@ -37,7 +38,13 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
 
     fun getLeftMeasuredRPM(): Double = leftMotor.getVelocity().get().rpm
 
+    val targetRPM = ShooterConstants.Tuneables.targetRPM
     fun getRightMeasuredRPM(): Double = rightMotor.getVelocity().get().rpm
+
+    fun hasReachedTargetRPM(): Boolean {
+        return abs(getLeftMeasuredRPM()) >= targetRPM &&
+            abs(getRightMeasuredRPM()) >= targetRPM
+    }
 
     fun shootCMD(): Command = InstantCommand({ shoot() }, this)
 
