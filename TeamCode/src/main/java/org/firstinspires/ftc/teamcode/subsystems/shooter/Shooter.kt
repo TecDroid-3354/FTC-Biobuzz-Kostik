@@ -11,7 +11,7 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
 
     private val leftMotor = OpMotorEx(hardwareMap, ShooterConstants.Identification.leftMotorID)
     private val rightMotor = OpMotorEx(hardwareMap, ShooterConstants.Identification.rightMotorID)
-
+    private val targetRPM = ShooterConstants.Tuneables.targetRPM
     private var targetPower = 0.0
 
     init {
@@ -38,7 +38,6 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
 
     fun getLeftMeasuredRPM(): Double = leftMotor.getVelocity().get().rpm
 
-    val targetRPM = ShooterConstants.Tuneables.targetRPM
     fun getRightMeasuredRPM(): Double = rightMotor.getVelocity().get().rpm
 
     fun hasReachedTargetRPM(): Boolean {
@@ -46,7 +45,6 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
             abs(getRightMeasuredRPM()) >= targetRPM
     }
 
-    fun shootCMD(): Command = InstantCommand({ shoot() }, this)
     fun shootCMD(): Command = InstantCommand({shoot()}, this)
 
     fun stopShootCMD(): Command = InstantCommand({stopShoot()}, this)

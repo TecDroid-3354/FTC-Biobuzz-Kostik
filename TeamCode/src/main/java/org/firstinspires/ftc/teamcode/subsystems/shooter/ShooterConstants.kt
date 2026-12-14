@@ -54,9 +54,4 @@ object ShooterConstants {
             rightControlConfiguration
         )
     }
-
-    object Control {
-        const val ForwardMultiplier = 1.0
-        const val TurnMultiplier = 1.0
-    }
 }

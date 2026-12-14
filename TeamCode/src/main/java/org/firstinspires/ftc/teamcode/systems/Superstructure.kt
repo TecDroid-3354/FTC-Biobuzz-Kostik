@@ -59,32 +59,15 @@ class Superstructure(
         shooter.shootCMD()
     )
 
-    fun spinUpThenIntakeCMD(): Command = SequentialCommandGroup(
-        shootCMD(),
-        WaitUntilCommand { shooter.hasReachedTargetRPM() },
-        closeLidCMD(),
-        intakeCMD()
-    )
-
-    fun stopShooterCMD(): Command = ParallelCommandGroup(
     fun stopShootCMD(): Command = ParallelCommandGroup(
         shooter.stopShootCMD(),
         hood.initialPositionCMD()
     )
 
-    fun stopShootSequenceCMD(): Command = ParallelCommandGroup(
-        stopShooterCMD(),
-        stopIntakeCMD()
-    )
 
     fun intakeCMD(): Command = ParallelCommandGroup(
         intake.turnOnIntakeCMD(),
         indexer.enableIndexerCMD()
-    )
-
-    fun intakeWithActiveLidCMD(): Command = ParallelCommandGroup(
-        intakeCMD(),
-        lid.openPositionCMD()
     )
 
     fun stopIntakeCMD(): Command = ParallelCommandGroup(
