@@ -90,7 +90,7 @@ class Robot(
             .onFalse(superstructure.stopShootCMD())
 
         controller.rightBumper()
-            .whileTrue(superstructure.manualTurretCMD{controller.rightX})
+            .whileTrue(superstructure.moveTurretCMD{controller.rightX})
 
         controller.a()
             .onTrue(superstructure.turretHomeCMD())
@@ -115,8 +115,8 @@ class Robot(
         telemetryManager.update()
         telemetry.addData("Intake RPM", superstructure.intake.getMeasuredRPM())
         telemetry.addData("Indexer RPM", superstructure.indexer.getMeasuredRPM())
-        telemetry.addData("Shooter left RPM", superstructure.shooter.getLeftMeasuredRPM())
-        telemetry.addData("Shooter right RPM", superstructure.shooter.getRightMeasuredRPM())
+        telemetry.addData("leftShooter RPM", superstructure.shooter.getLeftMeasuredRPM())
+        telemetry.addData("rightShooter RPM", superstructure.shooter.getRightMeasuredRPM())
         telemetry.update()
     }
 

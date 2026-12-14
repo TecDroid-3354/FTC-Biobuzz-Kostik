@@ -6,8 +6,12 @@ import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.SubsystemBase
 import org.firstinspires.ftc.teamcode.utils.devices.OpMotorEx
 
-class Intake (private val hardwareMap: HardwareMap) : SubsystemBase() {
+class Intake (val hardwareMap: HardwareMap) : SubsystemBase() {
     private lateinit var intakeMotor : OpMotorEx
+    private fun configureMotor() {
+        intakeMotor = OpMotorEx(hardwareMap, IntakeConstants.Identification.INTAKE_MOTOR_ID)
+        intakeMotor.applyConfigurationAndResetEncoder(IntakeConstants.Configuration.motorConfiguration)
+    }
 
     init {
         configureMotor()
@@ -35,10 +39,5 @@ class Intake (private val hardwareMap: HardwareMap) : SubsystemBase() {
     }
     fun outtakeCMD() : Command {
         return InstantCommand({outtake()}, this)
-    }
-
-    private fun configureMotor() {
-        intakeMotor = OpMotorEx(hardwareMap, IntakeConstants.Identification.INTAKE_MOTOR_ID)
-        intakeMotor.applyConfigurationAndResetEncoder(IntakeConstants.Configuration.config)
     }
 }

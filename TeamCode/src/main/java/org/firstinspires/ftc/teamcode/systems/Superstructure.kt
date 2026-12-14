@@ -76,7 +76,6 @@ class Superstructure(
     )
 
     fun outtakeCMD(): Command = ParallelCommandGroup(
-        lid.closeCMD(),
         intake.outtakeCMD(),
         indexer.inverseIndexerCMD()
     )
@@ -84,6 +83,6 @@ class Superstructure(
     fun turretHomeCMD(): Command =
         turret.setTurretZeroAngleCMD()
 
-    fun manualTurretCMD(joystickX: () -> Double): Command =
+    fun moveTurretCMD(joystickX: () -> Double): Command =
         turret.manualControlCMD(joystickX)
 }

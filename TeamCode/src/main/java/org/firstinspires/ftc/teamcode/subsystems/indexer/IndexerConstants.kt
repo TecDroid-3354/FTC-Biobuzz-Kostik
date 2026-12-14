@@ -25,17 +25,17 @@ object IndexerConstants {
     }
 
     object Configuration {
-        private val genericConfig = GenericMotorConfiguration()
+        private val genericConfiguration = GenericMotorConfiguration()
             .withInverted(Tunables.IS_MOTOR_INVERTED)
             .withGearRatio(Tunables.GEAR_RATIO)
             .withTicksPerRev(Tunables.TICKS_PER_REVOLUTION)
             .withZeroPowerBehavior(Tunables.ZERO_POWER_BEHAVIOR)
 
-        private val controlConfig = MotorPercentageModeConfiguration()
+        private val controlConfiguration = MotorPercentageModeConfiguration()
             .withMaxPower(Tunables.MAX_POWER)
 
-        val config = OpMotorExConfiguration()
-            .withGenericMotorConfiguration(genericConfig)
-            .withControlModeConfiguration(controlConfig)
+        val motorConfiguration = OpMotorExConfiguration()
+            .withGenericMotorConfiguration(genericConfiguration)
+            .withControlModeConfiguration(controlConfiguration)
     }
 }
