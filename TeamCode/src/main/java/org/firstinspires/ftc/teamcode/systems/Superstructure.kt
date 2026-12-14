@@ -3,7 +3,9 @@ package org.firstinspires.ftc.teamcode.systems
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.command.SubsystemBase
+import com.seattlesolvers.solverslib.command.WaitUntilCommand
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.subsystems.arm.Arm
 import org.firstinspires.ftc.teamcode.subsystems.hood.Hood
@@ -57,14 +59,32 @@ class Superstructure(
         shooter.shootCMD()
     )
 
+    fun spinUpThenIntakeCMD(): Command = SequentialCommandGroup(
+        shootCMD(),
+        WaitUntilCommand { shooter.hasReachedTargetRPM() },
+        closeLidCMD(),
+        intakeCMD()
+    )
+
+    fun stopShooterCMD(): Command = ParallelCommandGroup(
     fun stopShootCMD(): Command = ParallelCommandGroup(
         shooter.stopShootCMD(),
         hood.initialPositionCMD()
     )
 
+    fun stopShootSequenceCMD(): Command = ParallelCommandGroup(
+        stopShooterCMD(),
+        stopIntakeCMD()
+    )
+
     fun intakeCMD(): Command = ParallelCommandGroup(
         intake.turnOnIntakeCMD(),
         indexer.enableIndexerCMD()
+    )
+
+    fun intakeWithActiveLidCMD(): Command = ParallelCommandGroup(
+        intakeCMD(),
+        lid.openPositionCMD()
     )
 
     fun stopIntakeCMD(): Command = ParallelCommandGroup(
