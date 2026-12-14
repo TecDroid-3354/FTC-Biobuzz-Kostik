@@ -34,13 +34,9 @@ class Robot(
 
     /* Subsystem/Superstructure Declaration */
 
-    var superstructure: Superstructure
+    var superstructure: Superstructure = Superstructure(hardwareMap, telemetry)
 
-        lateinit var chassis : Mecanum
-
-    init {
-        superstructure = Superstructure(hardwareMap, telemetry)
-    }
+    lateinit var chassis : Mecanum
 
     override fun preAuto(command: Command) {
         // Runs before clicking the play button on auto but after the init
@@ -68,7 +64,36 @@ class Robot(
     // Robot.kt
     override fun initTeleOp(autoEndPose: Pose) {
         //Set pose and default commands
-        configureBindings()
+    }
+    override fun configureBindings(){
+        controller.x()
+            .onTrue(superstructure.toggleArmCMD())
+
+        controller.y()
+            .onTrue(superstructure.toggleLidCMD())
+
+        controller.b()
+            .onTrue(SequentialCommandGroup(
+                superstructure.closeLidCMD(),
+                superstructure.closeArmCMD()))
+
+        controller.leftBumper()
+            .onTrue(superstructure.outtakeCMD())
+            .onFalse(superstructure.stopIntakeCMD())
+
+        controller.leftTrigger()
+            .onTrue(superstructure.intakeCMD())
+            .onFalse(superstructure.stopIntakeCMD())
+
+        controller.rightTrigger()
+            .onTrue(superstructure.shootCMD())
+            .onFalse(superstructure.stopShootCMD())
+
+        controller.rightBumper()
+            .whileTrue(superstructure.manualTurretCMD{controller.rightX})
+
+        controller.a()
+            .onTrue(superstructure.turretHomeCMD())
     }
 
     /**
@@ -88,52 +113,15 @@ class Robot(
     override fun printTelemetry(telemetryManager: TelemetryManager) {
         // Add here your telemetry. telemetryManager.addData("Name", variable)
         telemetryManager.update()
-
-        telemetry.addData("LT raw", controller.gamepad.left_trigger)
-        telemetry.addData("RT raw", controller.gamepad.right_trigger)
-        telemetry.addData("Intake measured RPM", superstructure.intake.getMeasuredRPM())
-        telemetry.addData("Indexer measured RPM", superstructure.indexer.getMeasuredRPM())
-        telemetry.addData("Shooter left measured RPM", superstructure.shooter.getLeftMeasuredRPM())
-        telemetry.addData("Shooter right measured RPM", superstructure.shooter.getRightMeasuredRPM())
+        telemetry.addData("Intake RPM", superstructure.intake.getMeasuredRPM())
+        telemetry.addData("Indexer RPM", superstructure.indexer.getMeasuredRPM())
+        telemetry.addData("Shooter left RPM", superstructure.shooter.getLeftMeasuredRPM())
+        telemetry.addData("Shooter right RPM", superstructure.shooter.getRightMeasuredRPM())
         telemetry.update()
     }
 
     /* Common method to follow any path */
     override fun followPathCMD(path: Path, holdEnd: Boolean, maxPower: Double): Command {
         return InstantCommand(TODO()) // Replace with a function that returns FollowPathCommand() from your mecanum file
-    }
-
-    /**
-     * Write here your controller.button() commands.
-     */
-    override fun configureBindings() {
-        controller.x().onTrue(superstructure.toggleArmCMD())
-
-        controller.leftBumper().onTrue(superstructure.toggleLidCMD())
-
-        controller.b().onTrue(
-            SequentialCommandGroup(
-                superstructure.closeLidCMD(),
-                superstructure.closeArmCMD()
-            )
-        )
-
-        controller.y().onTrue(superstructure.outtakeCMD())
-
-        controller.y().onFalse(superstructure.stopIntakeCMD())
-
-        controller.leftTrigger().onTrue(superstructure.intakeCMD())
-
-        controller.leftTrigger().onFalse(superstructure.stopIntakeCMD())
-
-        controller.rightTrigger().onTrue(superstructure.shootCMD())
-
-        controller.rightTrigger().onFalse(superstructure.stopShooterCMD())
-
-        controller.rightBumper().whileTrue(
-            superstructure.manualTurretCMD { controller.leftX }
-        )
-
-        controller.a().onTrue(superstructure.turretHomeCMD())
     }
 }

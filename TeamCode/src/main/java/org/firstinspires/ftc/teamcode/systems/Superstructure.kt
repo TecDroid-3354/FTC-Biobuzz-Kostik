@@ -23,7 +23,6 @@ class Superstructure(
     lateinit var indexer: Indexer
     lateinit var intake: Intake
     lateinit var lid: Lid
-    lateinit var mecanum: Mecanum
     lateinit var shooter: Shooter
     lateinit var turret: Turret
 
@@ -58,7 +57,7 @@ class Superstructure(
         shooter.shootCMD()
     )
 
-    fun stopShooterCMD(): Command = ParallelCommandGroup(
+    fun stopShootCMD(): Command = ParallelCommandGroup(
         shooter.stopShootCMD(),
         hood.initialPositionCMD()
     )

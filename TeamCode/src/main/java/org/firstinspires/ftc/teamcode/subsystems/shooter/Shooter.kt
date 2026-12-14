@@ -39,7 +39,7 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
 
     fun getRightMeasuredRPM(): Double = rightMotor.getVelocity().get().rpm
 
-    fun shootCMD(): Command = InstantCommand({ shoot() }, this)
+    fun shootCMD(): Command = InstantCommand({shoot()}, this)
 
-    fun stopShootCMD(): Command = InstantCommand({ stopShoot() }, this)
+    fun stopShootCMD(): Command = InstantCommand({stopShoot()}, this)
 }
