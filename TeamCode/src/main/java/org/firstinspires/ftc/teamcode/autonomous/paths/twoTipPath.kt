@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.utils.autonomous.MirroredPoseFactory
 
 
 class twoTipPath (alliance: Alliance): MirroredPoseFactory(AngleUnit.DEGREES, alliance) {
-    val start = poseFactory.of(66.4621, 1.932, 90.0)
+        val start = poseFactory.of(66.4621, 1.932, 90.0)
         private val path1 = poseFactory.of(61.8588, 1.6843, 90.0)
         private val point2Start = poseFactory.of(61.8588, 1.6843, 0.0)
         private val point2 = poseFactory.of(6.3034, 46.7918, 0.0)

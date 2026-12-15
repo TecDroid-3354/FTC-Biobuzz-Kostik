@@ -6,7 +6,7 @@ import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup
 import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.teamcode.Robot
-import org.firstinspires.ftc.teamcode.autonomous.paths.twoTipPath
+import org.firstinspires.ftc.teamcode.autonomous.paths.twoTipPathFlower
 import org.firstinspires.ftc.teamcode.utils.Alliance
 
 /**
@@ -16,16 +16,16 @@ import org.firstinspires.ftc.teamcode.utils.Alliance
  * that will be executed along the whole routine. You can nest inside the [autonomousCommand] several [org.firstinspires.ftc.teamcode.Robot.followPathCMD],
  * [SequentialCommandGroup], [ParallelDeadlineGroup], [InstantCommand], etc.
  * You'll need to create an instance of a org.firstinspires.ftc.teamcode.autonomous.paths.examplePaths.Paths class like [ExamplePaths] and initialize it with an [Alliance]. Once initialized
- * the [twoTipPathAuto] can be initialized with both [Alliance.RED] or [Alliance.BLUE] and paths will be mirrored flawlessly.
- * Complete each [TODO] inside [twoTipPathAuto] and the class will be ready to become the inheritor of an [com.qualcomm.robotcore.eventloop.opmode.Autonomous].
+ * the [twoTipPathBuilder] can be initialized with both [Alliance.RED] or [Alliance.BLUE] and paths will be mirrored flawlessly.
+ * Complete each [TODO] inside [twoTipPathBuilder] and the class will be ready to become the inheritor of an [com.qualcomm.robotcore.eventloop.opmode.Autonomous].
  */
-open class twoTipPathAuto(private val alliance: Alliance): CommandOpMode() {
+open class twoTipPathFlowerBuilder(private val alliance: Alliance): CommandOpMode() {
 
     // The LogiTech controller
     private lateinit var controller: GamepadEx
     // Robot's declaration
     private lateinit var robot: Robot
-    private lateinit var paths: twoTipPath
+    private lateinit var paths: twoTipPathFlower
 
 
     // Autonomous command declaration
@@ -37,7 +37,7 @@ open class twoTipPathAuto(private val alliance: Alliance): CommandOpMode() {
         controller = GamepadEx(gamepad1)
         robot = Robot(alliance, hardwareMap, controller, telemetry)
 
-        paths = twoTipPath(alliance)
+        paths = twoTipPathFlower(alliance)
 
         robot.initAuto(paths.start)
 
@@ -47,16 +47,16 @@ open class twoTipPathAuto(private val alliance: Alliance): CommandOpMode() {
              * The following is an example
              * */
             robot.followPathCMD(paths.path1(), true, 1.0),
-            robot.superstructure.shootCMD(),
+            /**robot.superstructure.shootCMD(),**/
             robot.followPathCMD(paths.path2(), true, 1.0),
-            robot.followPathCMD(paths.path3(),true,1.0),
-            robot.superstructure.intakeCMD(),
+            robot.followPathCMD(paths.path3(),true,1.0,),
+            /**robot.superstructure.intakeCMD(),**/
             robot.followPathCMD(paths.path4(),true,1.0),
-            robot.superstructure.shootCMD(),
+            /**robot.superstructure.shootCMD(),**/
             robot.followPathCMD(paths.path5(),true,1.0),
-            robot.superstructure.intakeCMD(),
+            /**robot.superstructure.intakeCMD(),**/
             robot.followPathCMD(paths.path6(),true,1.0),
-            robot.superstructure.shootCMD(),
+            /***robot.superstructure.shootCMD(),**/
             robot.followPathCMD(paths.path7(),true,1.0),
         )
     }
