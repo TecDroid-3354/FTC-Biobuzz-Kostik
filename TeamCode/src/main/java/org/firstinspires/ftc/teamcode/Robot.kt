@@ -66,7 +66,7 @@ class Robot(
         //Set pose and default commands
     }
     override fun configureBindings(){
-        controller.x()
+        /** controller.x()
             .onTrue(superstructure.toggleArmCMD())
 
         controller.y()
@@ -94,6 +94,7 @@ class Robot(
 
         controller.a()
             .onTrue(superstructure.turretHomeCMD())
+        **/
     }
 
     /**
