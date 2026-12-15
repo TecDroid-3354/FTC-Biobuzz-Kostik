@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.autonomous.autos
 
+import com.pedropathing.follower.Follower
 import com.seattlesolvers.solverslib.command.CommandOpMode
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup
@@ -7,6 +8,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.teamcode.Robot
 import org.firstinspires.ftc.teamcode.autonomous.paths.twoTipPath
+import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
 import org.firstinspires.ftc.teamcode.utils.Alliance
 
 /**

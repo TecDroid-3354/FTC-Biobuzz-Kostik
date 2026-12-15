@@ -42,4 +42,5 @@ class Hood(hardwareMap: HardwareMap) : SubsystemBase() {
     fun initialPositionCMD(): Command = setAngleCMD(HoodConstants.Positions.initial)
 
     fun shootingPositionCMD(): Command = setAngleCMD(HoodConstants.Positions.shooting)
+
 }

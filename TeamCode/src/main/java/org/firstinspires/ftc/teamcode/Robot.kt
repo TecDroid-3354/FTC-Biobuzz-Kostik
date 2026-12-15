@@ -1,6 +1,10 @@
 package org.firstinspires.ftc.teamcode
 
 import com.bylazar.telemetry.TelemetryManager
+import com.pedropathing.algorithm.Algorithm
+import com.pedropathing.drivetrain.Drivetrain
+import com.pedropathing.follower.Follower
+import com.pedropathing.localization.Localizer
 import com.pedropathing.math.Pose
 import com.pedropathing.paths.Path
 import com.qualcomm.robotcore.hardware.HardwareMap
@@ -9,6 +13,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.autonomous.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
 import org.firstinspires.ftc.teamcode.systems.Superstructure
 import org.firstinspires.ftc.teamcode.utils.Alliance
@@ -29,14 +34,14 @@ class Robot(
     alliance: Alliance,
     hardwareMap: HardwareMap,
     private val controller: GamepadEx,
-    private val telemetry: Telemetry
+    private val telemetry: Telemetry,
 ): TecDroidRobot(hardwareMap) {
 
     /* Subsystem/Superstructure Declaration */
 
     var superstructure: Superstructure = Superstructure(hardwareMap, telemetry)
-
-    lateinit var chassis : Mecanum
+    var follower = Constants.createFollower(hardwareMap)
+    var chassis : Mecanum = Mecanum(follower, controller, alliance)
 
     override fun preAuto(command: Command) {
         // Runs before clicking the play button on auto but after the init
@@ -47,7 +52,7 @@ class Robot(
      * Initialize auto commands and set STARTING pose.
      */
     override fun initAuto(startingPose: Pose) {
-
+        chassis.setPose(startingPose)
     }
 
     /* Runs indefinitely after the init button on the DS is pressed. Stops when play button is pressed */
@@ -66,6 +71,8 @@ class Robot(
         //Set pose and default commands
     }
     override fun configureBindings(){
+
+        chassis.defaultCommand = chassis.driveFollowingDriverInput()
         /**
         controller.x()
             .onTrue(superstructure.toggleArmCMD())
