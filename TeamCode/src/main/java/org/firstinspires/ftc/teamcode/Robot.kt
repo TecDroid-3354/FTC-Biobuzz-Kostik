@@ -47,7 +47,6 @@ class Robot(
      * Initialize auto commands and set STARTING pose.
      */
     override fun initAuto(startingPose: Pose) {
-
     }
 
     /* Runs indefinitely after the init button on the DS is pressed. Stops when play button is pressed */
@@ -66,6 +65,8 @@ class Robot(
         //Set pose and default commands
     }
     override fun configureBindings(){
+        chassis.defaultCommand = chassis.driveFollowingDriverInput()
+
         controller.x()
             .onTrue(superstructure.toggleArmCMD())
 
@@ -115,8 +116,6 @@ class Robot(
         telemetryManager.update()
         telemetry.addData("Intake RPM", superstructure.intake.getMeasuredRPM())
         telemetry.addData("Indexer RPM", superstructure.indexer.getMeasuredRPM())
-        telemetry.addData("leftShooter RPM", superstructure.shooter.getLeftMeasuredRPM())
-        telemetry.addData("rightShooter RPM", superstructure.shooter.getRightMeasuredRPM())
         telemetry.update()
     }
 
