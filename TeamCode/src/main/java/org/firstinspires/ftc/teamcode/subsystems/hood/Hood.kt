@@ -22,17 +22,9 @@ class Hood(hardwareMap: HardwareMap) : SubsystemBase() {
     }
     // Hola jp o sam o mi tocayo esta funcion solo ajusta el angulo del hood :}
     fun setAngle(angle: Angle) {
-        targetAngle = Angle.fromDegrees(
-            angle.degrees.coerceIn(
+        targetAngle = Angle.fromDegrees(angle.degrees.coerceIn(
                 HoodConstants.Configuration.limits.start.degrees,
-                HoodConstants.Configuration.limits.endInclusive.degrees
-            )
-        )
-        servo.setServoPosition(
-            targetAngle,
-            HoodConstants.Configuration.limits,
-            HoodConstants.Configuration.gearRatio
-        )
+                HoodConstants.Configuration.limits.endInclusive.degrees))
     }
 
     fun getTargetAngle(): Angle = targetAngle

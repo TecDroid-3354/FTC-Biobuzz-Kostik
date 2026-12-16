@@ -17,7 +17,6 @@ class Lid(hardwareMap: HardwareMap) : SubsystemBase() {
 
     init {
         servo.setInverted(LidConstants.Configuration.inverted)
-        closePosition()
     }
 
     fun openPosition() {
