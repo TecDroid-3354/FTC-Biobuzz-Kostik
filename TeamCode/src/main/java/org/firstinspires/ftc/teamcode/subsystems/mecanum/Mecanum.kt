@@ -74,7 +74,7 @@ class Mecanum(
         return RunCommand({
             val fieldCentricDrive = ManualDrive.fieldCentric(
                 controller.leftY * DriveMultipliers.FORWARD_VELOCITY_MULTIPLIER * alliance.multiplier * driveScalar,
-                controller.leftX * DriveMultipliers.LATERAL_VELOCITY_MULTIPLIER * alliance.multiplier * driveScalar,
+                -controller.leftX * DriveMultipliers.LATERAL_VELOCITY_MULTIPLIER * alliance.multiplier * driveScalar,
                 -controller.rightX * DriveMultipliers.TURN_VELOCITY_MULTIPLIER * headingScalar,
                 follower.pose().heading()
             )

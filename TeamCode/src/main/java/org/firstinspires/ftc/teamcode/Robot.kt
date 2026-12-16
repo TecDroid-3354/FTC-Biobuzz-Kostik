@@ -13,6 +13,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
+import org.firstinspires.ftc.teamcode.autonomous.autos.twoTipPathBuilder
 import org.firstinspires.ftc.teamcode.autonomous.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
 import org.firstinspires.ftc.teamcode.systems.Superstructure
@@ -68,11 +69,9 @@ class Robot(
     /* Initialize your teleop controller commands here */
     // Robot.kt
     override fun initTeleOp(autoEndPose: Pose) {
-        //Set pose and default commands
+        chassis.defaultCommand = chassis.driveFollowingDriverInput()
     }
     override fun configureBindings(){
-
-        chassis.defaultCommand = chassis.driveFollowingDriverInput()
         /**
         controller.x()
             .onTrue(superstructure.toggleArmCMD())

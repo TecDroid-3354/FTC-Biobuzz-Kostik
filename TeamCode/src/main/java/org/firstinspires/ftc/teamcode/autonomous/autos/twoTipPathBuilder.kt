@@ -48,18 +48,13 @@ open class twoTipPathBuilder(private val alliance: Alliance): CommandOpMode() {
             /**
              * The following is an example
              * */
-            robot.followPathCMD(paths.path1(), true, 1.0),
-            /**robot.superstructure.shootCMD(),**/
-            robot.followPathCMD(paths.path2(), true, 1.0),
-            robot.followPathCMD(paths.path3(),true,1.0),
-           /** robot.superstructure.intakeCMD(),**/
-            robot.followPathCMD(paths.path4(),true,1.0),
-            /**robot.superstructure.shootCMD(),**/
-            robot.followPathCMD(paths.path5(),true,1.0),
-            /**robot.superstructure.intakeCMD(),**/
-            robot.followPathCMD(paths.path6(),true,1.0),
-           /** robot.superstructure.shootCMD(),**/
-            robot.followPathCMD(paths.path7(),true,1.0),
+            robot.followPathCMD(paths.path1(), true, 0.3),
+            robot.followPathCMD(paths.path2(), true, 0.3),
+            robot.followPathCMD(paths.path3(),true,0.3),
+            robot.followPathCMD(paths.path4(),true,0.3),
+            robot.followPathCMD(paths.path5(),true,0.3),
+            robot.followPathCMD(paths.path6(),true,0.3),
+            robot.followPathCMD(paths.path7(),true,0.3),
         )
     }
 
