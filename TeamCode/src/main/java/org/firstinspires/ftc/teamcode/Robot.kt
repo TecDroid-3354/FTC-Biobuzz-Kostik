@@ -12,6 +12,7 @@ import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.teamcode.autonomous.autos.twoTipPathBuilder
 import org.firstinspires.ftc.teamcode.autonomous.pedroPathing.Constants
@@ -130,6 +131,6 @@ class Robot(
 
     /* Common method to follow any path */
     override fun followPathCMD(path: Path, holdEnd: Boolean, maxPower: Double): Command {
-        return InstantCommand(TODO()) // Replace with a function that returns FollowPathCommand() from your mecanum file
+        return chassis.followPathCMD(path,true,0.1) // Replace with a function that returns FollowPathCommand() from your mecanum file
     }
 }
