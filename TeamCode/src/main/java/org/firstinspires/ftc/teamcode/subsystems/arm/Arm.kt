@@ -26,7 +26,6 @@ class Arm(hardwareMap: HardwareMap) : SubsystemBase() {
     init {
         leftServo.setInverted(ArmConstants.Configuration.inverted)
         rightServo.setInverted(ArmConstants.Configuration.inverted)
-        initial()
     }
 
     private fun activate() {
