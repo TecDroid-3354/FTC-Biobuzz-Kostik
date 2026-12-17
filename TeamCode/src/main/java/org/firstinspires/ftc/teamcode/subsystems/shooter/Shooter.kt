@@ -11,7 +11,7 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
 
     private val leftMotor = OpMotorEx(hardwareMap, ShooterConstants.Identification.leftMotorID)
     private val rightMotor = OpMotorEx(hardwareMap, ShooterConstants.Identification.rightMotorID)
-    private var targetVelocity = AngularVelocity.fromRpm(6000.0)
+    private var targetVelocity = AngularVelocity.fromRpm(0.0)
 
     init {
         leftMotor.applyConfigurationAndResetEncoder(
@@ -40,4 +40,9 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
     fun stopShootCMD() : Command {
         return InstantCommand({stopShoot()})
     }
+
+    fun getLeftMeasuredRPM(): Double = leftMotor.getVelocity().get().rpm
+    fun getRightMeasuredRPM(): Double = rightMotor.getVelocity().get().rpm
+    fun targetvelocity(): Double = targetVelocity.rpm
 }
+

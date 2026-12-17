@@ -23,11 +23,11 @@ object ShooterConstants {
         @JvmField
         var targetRPM = 6000.0
         @JvmField
-        var PID = PIDCoefficients(1.0, 0.0, 0.2)
+        var PID = PIDCoefficients(1.5,0.0,0.2)
         @JvmField
         var feedforward = SimpleMotorFeedforward(0.0, 0.5, 0.0)
         @JvmField
-        var inverted = false
+        var inverted = true
         val zeroPowerBehavior = Motor.ZeroPowerBehavior.FLOAT
     }
 

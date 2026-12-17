@@ -16,10 +16,8 @@ import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
 import org.firstinspires.ftc.teamcode.subsystems.shooter.Shooter
 import org.firstinspires.ftc.teamcode.subsystems.turret.Turret
 
-class Superstructure(
-    val hardwareMap: HardwareMap,
-    val telemetry: Telemetry
-) : SubsystemBase() {
+
+class Superstructure(val hardwareMap: HardwareMap, val telemetry: Telemetry) : SubsystemBase() {
     lateinit var arm: Arm
     lateinit var hood: Hood
     lateinit var indexer: Indexer
@@ -54,10 +52,9 @@ class Superstructure(
     fun closeLidCMD(): Command =
         lid.closeCMD()
 
-    fun shootCMD(): Command = ParallelCommandGroup(
-        hood.shootingPositionCMD(),
+    fun shootCMD(): Command =
         shooter.shootCMD()
-    )
+
 
     fun stopShootCMD(): Command = ParallelCommandGroup(
         shooter.stopShootCMD(),
