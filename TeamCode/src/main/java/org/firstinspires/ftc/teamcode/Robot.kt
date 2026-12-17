@@ -62,10 +62,10 @@ class Robot(
     /* Initialize your teleop controller commands here */
     // Robot.kt
     override fun initTeleOp(autoEndPose: Pose) {
-        //Set pose and default commands
+        chassis.defaultCommand = chassis.driveFollowingDriverInput()
+        configureBindings()
     }
     override fun configureBindings(){
-        chassis.defaultCommand = chassis.driveFollowingDriverInput()
 
         controller.x()
             .onTrue(superstructure.toggleArmCMD())
