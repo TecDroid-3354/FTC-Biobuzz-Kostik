@@ -71,9 +71,10 @@ class Robot(
     // Robot.kt
     override fun initTeleOp(autoEndPose: Pose) {
         chassis.defaultCommand = chassis.driveFollowingDriverInput()
+        configureBindings()
     }
     override fun configureBindings(){
-        /**
+
         controller.x()
             .onTrue(superstructure.toggleArmCMD())
 
@@ -102,7 +103,7 @@ class Robot(
 
         controller.a()
             .onTrue(superstructure.turretHomeCMD())
-        **/
+
     }
 
     /**
@@ -124,13 +125,14 @@ class Robot(
         telemetryManager.update()
         telemetry.addData("Intake RPM", superstructure.intake.getMeasuredRPM())
         telemetry.addData("Indexer RPM", superstructure.indexer.getMeasuredRPM())
-        telemetry.addData("Shooter left RPM", superstructure.shooter.getLeftMeasuredRPM())
-        telemetry.addData("Shooter right RPM", superstructure.shooter.getRightMeasuredRPM())
+        telemetry.addData("leftShooter RPM", superstructure.shooter.getLeftMeasuredRPM())
+        telemetry.addData("rightShooter RPM", superstructure.shooter.getRightMeasuredRPM())
+        telemetry.addData("target velocity", superstructure.shooter.targetvelocity())
         telemetry.update()
     }
 
     /* Common method to follow any path */
     override fun followPathCMD(path: Path, holdEnd: Boolean, maxPower: Double): Command {
-        return chassis.followPathCMD(path,true,0.1) // Replace with a function that returns FollowPathCommand() from your mecanum file
+        return chassis.followPathCMD(path,true,1.0) // Replace with a function that returns FollowPathCommand() from your mecanum file
     }
 }

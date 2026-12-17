@@ -52,10 +52,9 @@ class Superstructure(val hardwareMap: HardwareMap, val telemetry: Telemetry) : S
     fun closeLidCMD(): Command =
         lid.closeCMD()
 
-    fun shootCMD(): Command = ParallelCommandGroup(
-        hood.shootingPositionCMD(),
+    fun shootCMD(): Command =
         shooter.shootCMD()
-    )
+
 
     fun stopShootCMD(): Command = ParallelCommandGroup(
         shooter.stopShootCMD(),

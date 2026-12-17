@@ -44,14 +44,13 @@ open class twoTipPathFlowerBuilder(private val alliance: Alliance): CommandOpMod
         // Chain commands inside the autonomous command //
         autonomousCommand = SequentialCommandGroup(
 
-
-            robot.followPathCMD(paths.path1(), true, 0.3),
-            robot.followPathCMD(paths.path2(), true, 0.3),
-            robot.followPathCMD(paths.path3(),true,0.3,),
-            robot.followPathCMD(paths.path4(),true,0.3),
-            robot.followPathCMD(paths.path5(),true,0.3),
-            robot.followPathCMD(paths.path6(),true,0.3),
-            robot.followPathCMD(paths.path7(),true,0.3),
+            robot.followPathCMD(paths.path1(), true, 0.8),
+            robot.followPathCMD(paths.path2(), true, 0.8),
+            robot.followPathCMD(paths.path3(),true,0.8),
+            robot.followPathCMD(paths.path4(),true,0.8),
+            robot.followPathCMD(paths.path5(),true,0.8),
+            robot.followPathCMD(paths.path6(),true,0.8),
+            robot.followPathCMD(paths.path7(),true,0.8),
         )
     }
 

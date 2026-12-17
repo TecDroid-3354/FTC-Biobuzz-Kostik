@@ -5,14 +5,13 @@ import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.SubsystemBase
 import org.firstinspires.ftc.teamcode.utils.devices.OpMotorEx
-import kotlin.math.abs
+import org.firstinspires.ftc.teamcode.utils.units.AngularVelocity
 
 class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
 
     private val leftMotor = OpMotorEx(hardwareMap, ShooterConstants.Identification.leftMotorID)
     private val rightMotor = OpMotorEx(hardwareMap, ShooterConstants.Identification.rightMotorID)
-    private val targetRPM = ShooterConstants.Tuneables.targetRPM
-    private var targetPower = 0.0
+    private var targetVelocity = AngularVelocity.fromRpm(0.0)
 
     init {
         leftMotor.applyConfigurationAndResetEncoder(
@@ -22,30 +21,28 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
     }
 
     override fun periodic() {
-        leftMotor.setPower(targetPower)
-        rightMotor.setPower(targetPower)
+        if (targetVelocity.rpm == 0.0) {leftMotor.stopMotor(); rightMotor.stopMotor()}
+        else {leftMotor.setVelocity(targetVelocity); rightMotor.setVelocity(targetVelocity)}
     }
 
-    fun shoot() {
-        targetPower = (
-            ShooterConstants.Tuneables.targetRPM / ShooterConstants.Tuneables.nominalMaxRPM
-        ).coerceIn(0.0, ShooterConstants.Tuneables.maxPower)
+    private fun shoot() {
+        targetVelocity = AngularVelocity.fromRpm(ShooterConstants.Tuneables.targetRPM)
     }
 
-    fun stopShoot() {
-        targetPower = 0.0
+    private fun stopShoot(){
+        targetVelocity = AngularVelocity.fromRpm(0.0)
+    }
+
+    fun shootCMD() : Command {
+        return InstantCommand({shoot()})
+    }
+
+    fun stopShootCMD() : Command {
+        return InstantCommand({stopShoot()})
     }
 
     fun getLeftMeasuredRPM(): Double = leftMotor.getVelocity().get().rpm
-
     fun getRightMeasuredRPM(): Double = rightMotor.getVelocity().get().rpm
-
-    fun hasReachedTargetRPM(): Boolean {
-        return abs(getLeftMeasuredRPM()) >= targetRPM &&
-            abs(getRightMeasuredRPM()) >= targetRPM
-    }
-
-    fun shootCMD(): Command = InstantCommand({shoot()}, this)
-
-    fun stopShootCMD(): Command = InstantCommand({stopShoot()}, this)
+    fun targetvelocity(): Double = targetVelocity.rpm
 }
+
