@@ -43,6 +43,4 @@ class Shooter(hardwareMap: HardwareMap): SubsystemBase() {
 
     fun getLeftMeasuredRPM(): Double = leftMotor.getVelocity().get().rpm
     fun getRightMeasuredRPM(): Double = rightMotor.getVelocity().get().rpm
-    fun targetvelocity(): Double = targetVelocity.rpm
 }
-

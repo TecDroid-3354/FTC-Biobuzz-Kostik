@@ -126,7 +126,6 @@ class Robot(
         telemetry.addData("Indexer RPM", superstructure.indexer.getMeasuredRPM())
         telemetry.addData("leftShooter RPM", superstructure.shooter.getLeftMeasuredRPM())
         telemetry.addData("rightShooter RPM", superstructure.shooter.getRightMeasuredRPM())
-        telemetry.addData("target velocity", superstructure.shooter.targetvelocity())
         telemetry.update()
     }
 
