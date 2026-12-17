@@ -16,7 +16,7 @@ object ArmConstants {
     }
 
     object Positions {
-        val initial = Angle.fromDegrees(90.0)
-        val active = Angle.fromDegrees(0.0)
+        val initial = Angle.fromDegrees(0.0)
+        val active = Angle.fromDegrees(-90.0)
     }
 }

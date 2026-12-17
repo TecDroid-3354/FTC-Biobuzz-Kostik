@@ -5,6 +5,7 @@ import com.seattlesolvers.solverslib.command.CommandOpMode
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.command.ParallelDeadlineGroup
 import com.seattlesolvers.solverslib.command.InstantCommand
+import com.seattlesolvers.solverslib.command.WaitCommand
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import org.firstinspires.ftc.teamcode.Robot
 import org.firstinspires.ftc.teamcode.autonomous.paths.twoTipPath
@@ -46,13 +47,19 @@ open class twoTipPathBuilder(private val alliance: Alliance): CommandOpMode() {
         // Chain commands inside the autonomous command //
         autonomousCommand = SequentialCommandGroup(
 
-        robot.followPathCMD(paths.path1(), true, 0.6),
-        robot.followPathCMD(paths.path2(), true, 0.6),
-        robot.followPathCMD(paths.path3(),true,0.6),
-        robot.followPathCMD(paths.path4(),true,0.6),
-        robot.followPathCMD(paths.path5(),true,0.6),
-        robot.followPathCMD(paths.path6(),true,0.6),
-        robot.followPathCMD(paths.path7(),true,0.6),
+        robot.followPathCMD(paths.path1(), true, 0.8),
+            WaitCommand(1000),
+        robot.followPathCMD(paths.path2(), true, 0.8),
+            WaitCommand(1000),
+        robot.followPathCMD(paths.path3(),true,0.8),
+            WaitCommand(1000),
+        robot.followPathCMD(paths.path4(),true,0.8),
+            WaitCommand(1000),
+        robot.followPathCMD(paths.path5(),true,0.8),
+            WaitCommand(1000),
+        robot.followPathCMD(paths.path6(),true,0.8),
+            WaitCommand(1000),
+        robot.followPathCMD(paths.path7(),true,0.8),
         )
     }
 
