@@ -14,7 +14,6 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand
 import org.firstinspires.ftc.robotcore.external.Telemetry
-import org.firstinspires.ftc.teamcode.autonomous.autos.twoTipPathBuilder
 import org.firstinspires.ftc.teamcode.autonomous.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.subsystems.mecanum.Mecanum
 import org.firstinspires.ftc.teamcode.systems.Superstructure
@@ -73,7 +72,7 @@ class Robot(
         chassis.defaultCommand = chassis.driveFollowingDriverInput()
         configureBindings()
     }
-    override fun configureBindings(){
+    override fun configureBindings() {
 
         controller.x()
             .onTrue(superstructure.toggleArmCMD())
@@ -82,9 +81,11 @@ class Robot(
             .onTrue(superstructure.toggleLidCMD())
 
         controller.b()
-            .onTrue(SequentialCommandGroup(
-                superstructure.closeLidCMD(),
-                superstructure.closeArmCMD()))
+            .onTrue(
+                SequentialCommandGroup(
+                    superstructure.closeLidCMD(),
+                    superstructure.closeArmCMD()
+                ))
 
         controller.leftBumper()
             .onTrue(superstructure.outtakeCMD())
@@ -97,9 +98,6 @@ class Robot(
         controller.rightTrigger()
             .onTrue(superstructure.shootCMD())
             .onFalse(superstructure.stopShootCMD())
-
-        controller.rightBumper()
-            .whileTrue(superstructure.moveTurretCMD{controller.rightX})
 
         controller.a()
             .onTrue(superstructure.turretHomeCMD())

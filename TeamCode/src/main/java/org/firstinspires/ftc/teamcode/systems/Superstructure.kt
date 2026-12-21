@@ -76,8 +76,8 @@ class Superstructure(val hardwareMap: HardwareMap, val telemetry: Telemetry) : S
     )
 
     fun turretHomeCMD(): Command =
-        turret.setTurretZeroAngleCMD()
+        turret.setTurretAngleZeroCMD()
 
-    fun moveTurretCMD(joystickX: () -> Double): Command =
-        turret.manualControlCMD(joystickX)
+    fun turretAnglesCMD(targetX: Double, targetY: Double, chassisX: Double, chassisY: Double): Command =
+        turret.setTurretAngleCMD(targetX, targetY, chassisX, chassisY)
 }
