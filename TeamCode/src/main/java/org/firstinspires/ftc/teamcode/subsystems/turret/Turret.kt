@@ -48,7 +48,7 @@ class Turret(private var hardwareMap: HardwareMap) : SubsystemBase() {
         return RunCommand({setTurretAngle(targetX, targetY, chassisX, chassisY)})
     }
 
-    //TODO periodic function for turret to keep changing its angle
+    //TODO set up periodic function for the turret to constantly change its angle
     override fun periodic() {}
 
     private fun configureServos(){
